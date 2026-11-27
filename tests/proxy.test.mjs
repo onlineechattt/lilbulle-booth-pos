@@ -14,7 +14,7 @@ test('proxy requires selected issue for scoped reads and passes existing auth/re
   return new Request('https://example.com/api/pos',{method:'POST',headers:{origin:'https://example.com',cookie:`lb_session=${data}.${sig}`},body:JSON.stringify({action,payload:{...payload,boothScoped:true}})});
  };
  try{
-  for(const action of ['history','productImages','sale'])assert.equal((await handler(request(action,{}))).status,400);
+  for(const action of ['history','productImages','sale','sendSaleLine'])assert.equal((await handler(request(action,{}))).status,400);
   assert.equal(calls.length,0);
   for(const action of ['catalogSave','promotionSave','promotionList','boothPromotionPriceSave'])assert.equal((await handler(request(action,{}))).status,403);
   assert.equal(calls.length,0);
@@ -22,6 +22,8 @@ test('proxy requires selected issue for scoped reads and passes existing auth/re
   assert.equal(calls.length,1);assert.equal(calls[0].payload.issueNo,'A');assert.equal(calls[0].payload.requestId,'stable-request');assert.equal(calls[0].payload.staff,'ทีม A');
   assert.equal((await handler(request('boothPromotionPriceSave',{scopeIssue:'A',price:20},'boss'))).status,200);
   assert.equal(calls[1].role,'boss');assert.equal(calls[1].payload.scopeIssue,'A');
+  assert.equal((await handler(request('sendSaleLine',{issueNo:'A',billId:'SALE-123',requestId:'line-request'}))).status,200);
+  assert.equal(calls[2].action,'sendSaleLine');assert.equal(calls[2].payload.issueNo,'A');assert.equal(calls[2].payload.staff,'ทีม A');
   globalThis.fetch=async()=>{throw Error('timeout after unknown commit');};const unknown=await handler(request('sale',{issueNo:'A',requestId:'stable-request'}));assert.equal(unknown.status,502);
  }finally{globalThis.fetch=oldFetch;globalThis.Netlify=oldNetlify;}
 });

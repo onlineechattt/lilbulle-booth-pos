@@ -1,5 +1,5 @@
-// Lilbulle POS V12.5.0
-const APP_VERSION='12.5.0';
+// Lilbulle POS V12.6.0
+const APP_VERSION='12.6.0';
 import {cents,cartDemand,assertStock,cartTotal,saleNote} from './bundles.js?v=12.1.15';
 import {matchBoothBarcode} from './barcode.js';
 import {createCameraScanner,decodePhoto} from './barcode-camera.js';
@@ -52,7 +52,7 @@ function renderBundleButtons(){const demand=cartDemand(cart);$('bundleButtons').
 function renderCart(){const total=cartTotal(cart);$('cartRows').innerHTML=cart.length?cart.map(l=>`<div class="cart-line ${l.components?'cart-set':''}"><strong>${esc(l.name)}</strong>${l.components?`<small>${l.components.map(c=>esc(data.products.find(p=>p.sku===c.sku)?.name||c.sku)+' ×'+c.qty).join(' + ')}</small>`:''}<div class="line-controls"><button data-minus="${esc(l.key)}" aria-label="ลดจำนวน ${esc(l.name)}">−</button><b>${l.qty}${l.components?' เซต':''}</b><button data-plus="${esc(l.key)}" aria-label="เพิ่มจำนวน ${esc(l.name)}">+</button><input aria-label="${l.components?'ราคารวมต่อเซต':'ราคาขาย'} ${esc(l.name)}" data-price="${esc(l.key)}" type="number" min="0.01" step="0.01" value="${l.price}"><small>${l.components?'บาท / เซต':'บาท / ชิ้น'}</small></div></div>`).join(''):'<p class="empty">เลือกสินค้า หรือกดเซตให้ลูกค้า ♡</p>';$('cartTotal').textContent=baht(total);renderBundleButtons();setBusy(busy);updateTransferButton();}
 async function load(refreshBooths=false){
  resetBarcode();const token=++loadGeneration;needsRefresh=true;setBusy(busy);
- try{const snapshot=await api('init',{issueNo:issue,includeBooths:!issue||!data.booths?.length||refreshBooths});if(token!==loadGeneration)return;if(!demo&&(snapshot.scoped!==true||snapshot.saleContract!==2))throw Error('กรุณาอัปเดต Apps Script เป็น V12.5.0 ก่อนใช้เว็บชุดนี้');if(issue&&!snapshot.booths?.length)snapshot.booths=data.booths;data=snapshot;needsRefresh=false;refreshMessage();render();if(!demo)void loadProductImages(token);}
+ try{const snapshot=await api('init',{issueNo:issue,includeBooths:!issue||!data.booths?.length||refreshBooths});if(token!==loadGeneration)return;if(!demo&&(snapshot.scoped!==true||snapshot.saleContract!==2||snapshot.appVersion!=='12.6.0'))throw Error('กรุณาอัปเดต Apps Script เป็น V12.6.0 ก่อนใช้เว็บชุดนี้');if(issue&&!snapshot.booths?.length)snapshot.booths=data.booths;data=snapshot;needsRefresh=false;refreshMessage();render();if(!demo)void loadProductImages(token);}
  catch(err){if(token===loadGeneration){needsRefresh=true;refreshMessage('โหลดข้อมูลล่าสุดไม่สำเร็จ · กดรีเฟรชข้อมูลก่อนทำรายการถัดไป · อย่าสร้างบิลเดิมซ้ำ');setBusy(busy);}throw err;}
 }
 async function loadProductImages(token){try{
@@ -154,13 +154,14 @@ function openMovement(){
  requireMovementVersion();if(!data.state?.received)throw Error('ตรวจรับก่อน');if(cart.length)throw Error('ขายหรือล้างตะกร้าก่อนบันทึกสินค้า');
  showDialog('สินค้าในบูธ · ใช้เลขเบิกเดิม',`<label for="movementKind">ประเภทรายการ</label><select id="movementKind"><option value="RESTOCK">บันทึกของเติม → รอตรวจรับที่บูธ</option><option value="FREE">แจก</option><option value="TESTER">เทสเตอร์</option><option value="DAMAGE">ชำรุด</option></select><div id="movementRows"></div><label for="movementNote">เหตุผล / เลขเบิกเติม (บังคับ)</label><input id="movementNote" maxlength="500"><p class="hint">เติมของเป็นบันทึก POS เท่านั้น ต้องเบิกจริงในระบบคลังแยก และตรวจรับก่อนขาย ไม่หักคลังซ้ำ · ระบุ EXP ตามของที่นำมา</p><button id="confirmMovement" class="primary">บันทึกรายการ</button>`);
  const update=()=>{
-  $('movementRows').innerHTML=$('movementKind').value==='RESTOCK'?data.products.map((p,i)=>`<div class="count-row"><div>${esc(p.name)}<label>EXP ของที่เติม<input data-restock-exp="${i}" placeholder="dd/MM/yyyy" aria-label="EXP ${esc(p.name)}"></label></div><input type="number" min="0" step="1" data-restock-sku="${esc(p.sku)}" data-restock-index="${i}" placeholder="จำนวน"></div>`).join(''):movementRows(data.state.lots,'out');
+  $('movementRows').innerHTML=$('movementKind').value==='RESTOCK'?data.products.map((p,i)=>{const exps=[...new Set(data.state.lots.filter(l=>l.sku===p.sku&&l.exp&&l.exp!=='-').map(l=>l.exp))];return `<div class="count-row"><div>${esc(p.name)}<label>วันหมดอายุของที่เติม<select data-restock-exp="${i}" aria-label="วันหมดอายุ ${esc(p.name)}"><option value="">เลือกวันหมดอายุ</option>${exps.map(exp=>`<option value="${esc(exp)}">${esc(exp)}</option>`).join('')}<option value="__new">เลือกวันใหม่…</option></select></label><input type="date" data-restock-new-exp="${i}" aria-label="เลือกวันหมดอายุใหม่ ${esc(p.name)}" hidden></div><input type="number" min="0" step="1" data-restock-sku="${esc(p.sku)}" data-restock-index="${i}" placeholder="จำนวน"></div>`;}).join(''):movementRows(data.state.lots,'out');
  };$('movementKind').onchange=update;update();
+ $('movementRows').onchange=e=>{const select=e.target.closest('[data-restock-exp]');if(!select)return;const date=document.querySelector(`[data-restock-new-exp="${select.dataset.restockExp}"]`);if(date)date.hidden=select.value!=='__new';};
  $('confirmMovement').onclick=safe(async()=>{
   const kind=$('movementKind').value,restock=kind==='RESTOCK',items=[];
   for(const input of $('movementRows').querySelectorAll(restock?'[data-restock-sku]':'[data-move-key]')){
    if(!input.value||Number(input.value)===0)continue;const qty=Number(input.value);if(!Number.isInteger(qty)||qty<1||qty>100000)throw Error('กรอกจำนวนเต็ม 1–100000');
-   if(restock){const exp=document.querySelector(`[data-restock-exp="${input.dataset.restockIndex}"]`).value.trim();if(!exp)throw Error('กรอก EXP ของสินค้าที่เติม');items.push({sku:input.dataset.restockSku,exp,qty});}
+   if(restock){const select=document.querySelector(`[data-restock-exp="${input.dataset.restockIndex}"]`),date=document.querySelector(`[data-restock-new-exp="${input.dataset.restockIndex}"]`);let exp=select.value;if(exp==='__new'&&date.value){const [year,month,day]=date.value.split('-');exp=`${day}/${month}/${year}`;}if(!exp||exp==='__new')throw Error('เลือกวันหมดอายุของสินค้าที่เติม');items.push({sku:input.dataset.restockSku,exp,qty});}
    else{const lot=data.state.lots.find(l=>l.key===input.dataset.moveKey);if(!lot||qty>lot.remaining)throw Error('จำนวนเกินของในบูธ');items.push({key:lot.key,qty});}
   }
   if(!items.length)throw Error('เลือกอย่างน้อยหนึ่งรายการ');const note=$('movementNote').value.trim();if(note.length<5)throw Error('ระบุเหตุผลอย่างน้อย 5 ตัวอักษร');
@@ -171,6 +172,17 @@ function openMovement(){
 
 function receiveTransfer(id){requireMovementVersion();if(cart.length)throw Error('ขายหรือล้างตะกร้าก่อนตรวจรับ');const transfer=data.state.pendingRestocks.find(t=>t.id===id);if(!transfer)throw Error('รายการนี้รับแล้ว กรุณารีเฟรช');showDialog('ตรวจรับสินค้าเติม',`<p>${esc(id)}</p>${transfer.data.lines.map(l=>`<div class="count-row"><div>${esc(l.name)}<small>Exp ${esc(l.exp)} · ส่งมา ${l.qty}</small></div><input type="number" min="0" step="1" data-transfer-count="${esc(l.key)}" placeholder="นับจริง"></div>`).join('')}<label>หมายเหตุ (ไม่บังคับ)<input id="transferNote"></label><button id="confirmTransfer" class="primary">รับของเติมเข้าบูธ</button>`);$('confirmTransfer').onclick=safe(async()=>{const counts=[...$('dialogBody').querySelectorAll('[data-transfer-count]')].map(input=>{if(input.value===''||!Number.isInteger(Number(input.value))||Number(input.value)<0)throw Error('นับให้ครบทุกล็อต');return {key:input.dataset.transferCount,actual:Number(input.value)};});if(counts.some(c=>c.actual!==transfer.data.lines.find(l=>l.key===c.key).qty))throw Error('จำนวนไม่ตรง กรุณาแจ้งแอดมินก่อนรับ');await mutate('receiveRestock',{transferId:id,counts,note:$('transferNote').value});});}
 
+function historySaleHTML(r){
+ const lineState=r.lineStatus==='SENT'?'<p role="status">ส่งบิลนี้เข้า LINE แล้ว</p>':r.lineStatus==='PENDING'?`<p class="notice warning">LINE ยังไม่ยืนยันการส่ง${r.lineError?': '+esc(r.lineError):''}</p>`:'';
+ const send=r.status==='PAID'&&r.lineStatus!=='SENT'?`<button type="button" data-send-sale="${esc(r.id)}">${r.lineStatus==='PENDING'?'ตรวจผล / ส่งบิลซ้ำ':'ส่งบิลนี้เข้า LINE'}</button>`:'';
+ return `<details class="sale-row"><summary>${esc(r.day)} ${esc(new Date(r.at).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'}))} · ${baht(r.total)} · ${r.status==='VOID'?'ยกเลิก':'ขายสำเร็จ'}<br><small>${esc(r.id)}</small></summary><div><p>${esc(r.boothName)} · ${esc(r.issue)}<br>ผู้ขาย ${esc(r.staff)} · ${esc(payNames[r.payment]||r.payment)}</p>${r.lines.map(l=>`<p>${esc(l.name)} × ${l.qty} @ ${baht(l.price)}</p>`).join('')}<p>หมายเหตุ ${esc(r.note||'—')}</p>${r.status==='VOID'?`<p>ยกเลิกโดย ${esc(r.voidStaff)} · ${esc(r.voidNote)}</p>`:''}${lineState}<p>สถานะบิล: ${esc(r.notify)} (ไม่ใช่สถานะ LINE)</p>${r.photoUrl?`<a href="${esc(r.photoUrl)}" target="_blank" rel="noopener noreferrer">เปิดรูปแนบบิล</a>`:''}${send}</div></details>`;
+}
+async function sendHistoryBill(id,button){
+ if(demo)throw Error('โหมดตัวอย่างไม่ส่ง LINE');if(!issue||button.disabled)return;
+ button.disabled=true;const key='lb_manual_sale_'+id;let task=recall(key,null);if(!task?.requestId){task={requestId:crypto.randomUUID()};remember(key,task);}
+ try{const result=await api('sendSaleLine',{issueNo:issue,billId:id,requestId:task.requestId});toast(result.notificationStatus==='SENT'?'ส่งบิลเข้า LINE สำเร็จ (LINE รับคำขอแล้ว)':'LINE ยังไม่ยืนยันการส่งบิล · กดตรวจผล / ส่งซ้ำได้');await $('histSearch').click();}
+ catch(err){button.disabled=false;throw err;}
+}
 $('salesHistoryBtn').onclick=safe(async()=>{
  if(!issue||busy||pending||needsRefresh)throw Error('เลือกบูธและโหลดข้อมูลล่าสุดก่อนดูประวัติ');
  showDialog('ประวัติการขายย้อนหลัง',`<label>งานบูธ<select id="histBooth" disabled></select></label><label>วันที่ (เว้นว่างดูทุกวัน)<input id="histDay" type="date"></label><label>ค้นหาเลขบิล / ผู้ขาย / สินค้า<input id="histQuery" type="search"></label><label>สถานะ<select id="histStatus"><option value="">ทั้งหมด</option><option value="PAID">ขายสำเร็จ</option><option value="VOID">ยกเลิก</option></select></label><button id="histSearch">ค้นหา / รีเฟรช</button><p class="hint">ตรวจเลขบิล เวลา และสินค้าก่อนลงบิลใหม่ · ประวัติเก็บบิลที่ยกเลิกด้วย</p><div id="histResult" aria-live="polite"></div><button id="histPrev">ก่อนหน้า</button><button id="histNext">ถัดไป</button>`);
@@ -178,10 +190,11 @@ $('salesHistoryBtn').onclick=safe(async()=>{
  async function search(){const token=++serial;const result=$('histResult');result.textContent='กำลังโหลดประวัติ…';
  try{const r=await api('history',{issueNo:issue,day:$('histDay').value,query:$('histQuery').value,status:$('histStatus').value,offset});if(token!==serial||!result.isConnected)return;
  if(first){$('histBooth').innerHTML=''+r.booths.filter(b=>b.id===issue).map(b=>`<option value="${esc(b.id)}">${esc(b.name)} · ${esc(b.id)}</option>`).join('');$('histBooth').value=issue;first=false;}
- result.innerHTML=`<p>พบ ${r.count} บิล · ขายสำเร็จ ${r.paidCount} · ยกเลิก ${r.voidCount} · ยอดขายที่ไม่ยกเลิก ${baht(r.total)}</p>`+(r.rows.length?r.rows.map(r=>`<details class="sale-row"><summary>${esc(r.day)} ${esc(new Date(r.at).toLocaleTimeString('th-TH',{timeZone:'Asia/Bangkok',hour:'2-digit',minute:'2-digit'}))} · ${baht(r.total)} · ${r.status==='VOID'?'ยกเลิก':'ขายสำเร็จ'}<br><small>${esc(r.id)}</small></summary><div><p>${esc(r.boothName)} · ${esc(r.issue)}<br>ผู้ขาย ${esc(r.staff)} · ${esc(payNames[r.payment]||r.payment)}</p>${r.lines.map(l=>`<p>${esc(l.name)} × ${l.qty} @ ${baht(l.price)}</p>`).join('')}<p>หมายเหตุ ${esc(r.note||'—')}</p>${r.status==='VOID'?`<p>ยกเลิกโดย ${esc(r.voidStaff)} · ${esc(r.voidNote)}</p>`:''}<p>แจ้ง LINE: ${esc(r.notify)} (แยกจากสถานะขาย)</p>${r.photoUrl?`<a href="${esc(r.photoUrl)}" target="_blank" rel="noopener noreferrer">เปิดรูปแนบบิล</a>`:''}</div></details>`).join(''):'<p>ไม่พบรายการตามเงื่อนไข</p>');$('histPrev').disabled=offset===0;$('histNext').disabled=offset+50>=r.count;
+  result.innerHTML=`<p>พบ ${r.count} บิล · ขายสำเร็จ ${r.paidCount} · ยกเลิก ${r.voidCount} · ยอดขายที่ไม่ยกเลิก ${baht(r.total)}</p>`+(r.rows.length?r.rows.map(historySaleHTML).join(''):'<p>ไม่พบรายการตามเงื่อนไข</p>');$('histPrev').disabled=offset===0;$('histNext').disabled=offset+50>=r.count;
  }catch(err){if(token===serial&&result.isConnected)result.textContent=err.message;}}
  $('histSearch').onclick=()=>{offset=0;void search();};$('histPrev').onclick=()=>{offset=Math.max(0,offset-50);void search();};$('histNext').onclick=()=>{offset+=50;void search();};await search();
 });
+$('actionDialog').addEventListener('click',safe(async e=>{const button=e.target.closest('[data-send-sale]');if(button)await sendHistoryBill(button.dataset.sendSale,button);}));
 
 
 // Show the amount to collect and remind staff to verify the transfer.

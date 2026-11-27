@@ -29,14 +29,11 @@ commit `2acf0652c3b71b98c20f0dcc768c7f438d87039a` เป็นฐาน ตา�
 
 ## สถานะ
 
-- V12.6.0 เป็นไฟล์อัปเดตที่เตรียมไว้ใน checkout นี้ ยังไม่ได้ทดสอบกับ staging และยังไม่เผยแพร่
-- ชุดทดสอบที่เคยผ่านเป็นหลักฐานของ V12.5 ก่อนเพิ่มปุ่มส่งรายบิลและตัวเลือก EXP ของ V12.6.0
-- ไม่ได้ Deploy Netlify, ไม่ได้อัปเดต Apps Script จริง, ไม่ได้แก้ข้อมูลชีตหรือส่ง LINE จริง
-- เก็บไฟล์อ้างอิงที่เจ้าของอัปโหลดเพิ่มไว้ตามเดิม การนำโค้ดเข้าที่นี่ **ไม่เปลี่ยน repo ที่ Netlify ใช้อยู่โดยอัตโนมัติ**
-- ไฟล์ Apps Script เก่าและหน้า GAS-only ทดลองเก็บอยู่ใน [ประวัติรุ่นก่อน](https://github.com/onlineechattt/lilbulle-booth-pos/tree/feddde9bee6ff0bb034a0e023d63bc635f25dee3) สำหรับอ้างอิงเท่านั้น
-- GitHub `main` มี source เว็บและ proxy V12.5.0 แต่ไม่มี Apps Script extension; Netlify connector ปัจจุบันไม่พบไซต์ที่เชื่อมอยู่ จึงยังยืนยันเวอร์ชัน production ที่ทีมงานเปิดใช้ไม่ได้
-- ควรสร้าง staging และเทียบกับ Apps Script ที่ deployed จริง ก่อนนำขึ้น production
-
+- V12.6.0 เว็บและ Netlify Function อยู่ที่ root ของ GitHub `main` แล้ว; commit นี้เตรียมเผยแพร่ source ให้ Netlify อ่านจากตำแหน่งเดิม
+- ตรวจในเครื่องผ่าน 14 Node checks และ syntax check ของ web, proxy และ Apps Script; browser smoke ยังรันไม่ได้เพราะไม่มี Playwright
+- Netlify deployment และ Apps Script deployment จริงยังต้องตรวจยืนยันหลังเผยแพร่ ไฟล์ Apps Script ให้ติดตั้งใน Apps Script โดยตรงและไม่คัดลอกเข้า root ของ repo สาธารณะ
+- ยังไม่มีการทดสอบ staging, เขียน Sheet จริง หรือส่ง LINE จริง
+- ควรตรวจว่า Netlify เผยแพร่ V12.6.0 แล้วก่อนใช้ปุ่มส่งบิลหรือเติมของจริง
 ## วิธีขายด้วย Barcode
 
 1. เลือกบูธและตรวจรับสินค้าตามขั้นตอนเดิม

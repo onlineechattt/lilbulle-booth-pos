@@ -1,4 +1,8 @@
-# Validation — V12.5.0
+# Validation — V12.6.0
+
+V12.6.0 adds an explicit per-bill LINE send action with the linked receipt photo when one exists, and an EXP selector for booth restock. Sends remain manual; this version does not send automatically during checkout. The expiry selector uses only the selected booth's existing POS lots and allows a new date to be chosen. It does not read or modify warehouse stock.
+
+**Release status:** local verification passed 14 Node checks, including the per-bill send path, receipt link, duplicate prevention, and proxy action scoping. Syntax checks passed for the web app, Netlify proxy, and Apps Script source. Browser smoke could not start because Playwright is not installed. V12.6.0 web and proxy are now being placed at the GitHub repository root; confirm Netlify has published the new commit before production use. Apps Script remains a private deployment step. No staging test, production Sheet write, or real LINE send was performed.
 
 V12.5 verifies that the server uses the configured promotion recipe and price, checks the displayed price and revision, requires a reason for adjustments, and rejects a complete bill when a booth has insufficient stock. Tests cover independent booth prices, restoring the global price, preservation of recorded bills, and boss authorization on the proxy.
 
