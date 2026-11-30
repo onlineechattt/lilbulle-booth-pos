@@ -2137,17 +2137,33 @@ function testBossDashboard() {
 
 var ADJUST_REQUEST_SHEET_NAME = "StockAdjustRequest";
 
+
 function doGet(e) {
-  if(e && e.parameter && e.parameter.page==='pos') return HtmlService.createHtmlOutputFromFile('POS_GAS').setTitle('Lil Bulle Booth POS · GAS Test');
-  var isPos=!!(e && e.parameter && e.parameter.page==='pos');
-  // The POS entry does not run the inventory setup.
-  if(!isPos){try { ensureV1035Setup_(); } catch (err) { Logger.log("V10.39 setup warning: " + err); }}
-  var template=HtmlService.createTemplateFromFile(isPos ? "POS" : "Index");
-  template.webAppUrl=ScriptApp.getService().getUrl() || '';
+  var isPos = !!(e && e.parameter && e.parameter.page === 'pos');
+
+  if (!isPos) {
+    try {
+      ensureV1035Setup_();
+    } catch (err) {
+      Logger.log('V10.39 setup warning: ' + err);
+    }
+  }
+
+  var template = HtmlService.createTemplateFromFile(
+    isPos ? 'POS_GAS' : 'Index'
+  );
+
+  template.webAppUrl = ScriptApp.getService().getUrl() || '';
+
   return template.evaluate()
-    .setTitle(isPos ? "Lil Bulle · POS V10.43" : "lil bulle Corporate Inventory " + SYSTEM_VERSION)
+    .setTitle(
+      isPos
+        ? 'Lil Bulle Booth POS'
+        : 'lil bulle Corporate Inventory ' + SYSTEM_VERSION
+    )
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
+
 
 function ensureAdjustRequestSheet_() {
   var ss = SpreadsheetApp.openById(SS_ID);
