@@ -1,0 +1,322 @@
+<!doctype html><html lang="th"><head><base target="_top"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lil Bulle POS V10.43</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css"><link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet"><style>
+/* Local base styles keep checkout usable even if external stylesheets fail. */
+html{line-height:1.5}p,h1,h2{margin:0}a{color:#285b4b}table{border-collapse:collapse}th{text-align:left}td,th{padding:12px;border-bottom:1px solid #e3e8e2}.table{width:100%;background:white;color:inherit}.table th{color:#455e52;font-weight:600}
+.columns{display:flex;flex-wrap:wrap;margin:0 -8px}.column{padding:8px;min-width:0}.column.is-12{width:100%}.column.is-6{width:50%}.input,.select,.select select{width:100%}.input,.select select{padding:10px 12px;border:1px solid #becbc1;background:#fff;color:#283d37}.label{display:block;font-weight:600;margin-bottom:8px}.box{padding:20px;margin-bottom:20px}.button{display:inline-flex;align-items:center;justify-content:center;padding:10px 18px;text-decoration:none;border:1px solid #becbc1;background:white;color:#294b41}.button.is-primary{color:white}.is-fullwidth{width:100%}.is-flex{display:flex}.is-justify-content-space-between{justify-content:space-between}.is-align-items-center{align-items:center}.has-text-weight-bold{font-weight:700}.mb-2{margin-bottom:8px}.mb-3{margin-bottom:12px}.mt-2{margin-top:8px}.mt-3{margin-top:12px}.ml-2{margin-left:8px}.buttons{display:flex;flex-wrap:wrap;gap:10px}.card-header{padding:20px}.tag{display:inline-block;padding:3px 10px;border-radius:8px;font-size:14px}.is-success{background:#e3f3e6}.is-warning{background:#fff0d8}.is-danger{color:#a62c25}.is-link{color:#285b4b}summary{padding:4px}
+*{box-sizing:border-box}body{margin:0;background:#f7f4ee;color:#283d37;font-family:Sarabun,Tahoma,sans-serif;font-size:18px;padding:24px}
+button,input,select{font:inherit}button,a.button{cursor:pointer}button{min-height:46px;border:1px solid #c9d4cb;border-radius:9px;background:#fff;padding:8px 16px;color:#294b41}button:disabled{opacity:.5;cursor:wait}
+.page-head{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:0 auto 24px;max-width:1600px}.page-head h1{font-size:32px;font-weight:700}.page-head p{color:#65746a}.page-head a{color:#285949}
+#boothPosCard{max-width:1600px;margin:auto!important;border:1px solid #deded2;border-radius:18px;overflow:hidden;background:white;box-shadow:0 8px 30px #283d3709}
+.card-header{box-shadow:none;border-bottom:1px solid #eee5d7}.card-header-title{font-size:21px}.card-content{padding:28px!important}.intro{margin-bottom:22px;color:#5d6a60}.box{box-shadow:none;border:1px solid #e0e6df;border-radius:14px}.label,.label.is-small{font-size:17px}.help{font-size:15px;line-height:1.6;color:#657166}
+.card-content{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(420px,1fr);gap:20px}.card-content>.intro,.card-content>#posReceipt,.card-content>#posPending,.card-content>.box:not(.pos-cart){grid-column:1/-1}.pos-top{display:contents!important}.pos-top>.column:first-child{grid-column:1/-1;width:auto}.pos-top>.column:nth-child(2){grid-column:1;width:auto}.pos-cart{grid-column:2;margin-top:0!important;align-self:start}.pos-top>.column:first-child>.select{max-width:600px}.pos-top details{margin-top:12px;margin-bottom:0}.pos-top summary{margin-bottom:0}
+.input,.input.is-small,.select select,.select.is-small select{font-size:18px;min-height:48px;border-radius:9px}.select,.select.is-small{height:auto}.button,.button.is-small{font-size:17px;min-height:48px;border-radius:9px}.button.is-primary{background:#285b4b}#posSaveButton{min-height:64px;font-size:23px;font-weight:700}
+#posProducts{grid-template-columns:repeat(auto-fit,minmax(175px,1fr))!important;gap:16px!important}#posProducts button:hover{border-color:#42785b!important;box-shadow:0 3px 12px #285b4b20}#posProducts button:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #ba6f2e;outline-offset:3px}
+#posCartRows input{font-size:20px!important;min-height:50px}table.table{font-size:17px!important}table td{vertical-align:middle!important}.table-scroll{overflow:auto}#posTotal{font-size:36px!important}#posReceipt{background:#e9f6eb;border:1px solid #98c5a2;padding:20px;margin-bottom:20px;border-radius:12px;font-size:21px;font-weight:700;overflow-wrap:anywhere}#posPending{background:#fff0d8;padding:18px;border-radius:12px;margin-bottom:20px}
+#posToday{background:#f0f5ee;padding:16px;border-radius:10px;font-size:23px;font-weight:700;margin:16px 0}.history-head{display:flex;justify-content:space-between;align-items:center;gap:12px}.history-head h2{font-size:22px;font-weight:700}#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);color:white;border-radius:12px;padding:16px 24px;z-index:100;max-width:90vw}summary{cursor:pointer;font-weight:700;margin-bottom:16px}input[type=checkbox]{width:24px;height:24px;vertical-align:middle;margin-right:8px}#posReport{overflow:auto}#posHistoryRows td:first-child{overflow-wrap:anywhere;min-width:220px}
+@media(max-width:1023px){.card-content{display:block}.pos-top>.column{padding:0;margin-bottom:20px}.pos-cart{margin-top:20px!important}}@media(max-width:768px){body{padding:12px;font-size:17px}.page-head{align-items:flex-start}.page-head h1{font-size:26px}.card-content{padding:16px!important}#posProducts{grid-template-columns:repeat(2,minmax(0,1fr))!important}#posProducts button{min-height:190px!important}#posProducts img,#posProducts button>div:first-child{height:130px!important}table.table{font-size:16px!important}.history-head{align-items:flex-start}.column.is-6{width:100%}#posCartRows input{width:90px!important}}
+#simSection input[type=number]{width:110px;min-height:48px;font-size:18px;border:1px solid #bccbbf;border-radius:8px;padding:8px}#simSection select{padding:10px;border:1px solid #bccbbf;border-radius:8px;font-size:18px}#simSection details{padding:18px;background:#f5f7f1;border-radius:12px;margin:16px 0}#simSection h3{font-size:21px;font-weight:700;margin-top:20px}.sim-warning{color:#a62c25;font-weight:700}.sim-ok{color:#285b4b;font-weight:700}#simStatus{margin:16px 0;font-size:20px}#simSection label{display:block;margin-top:12px}#simSection button{margin-top:12px}#simChecks{margin-top:24px}#simChecks details{overflow:auto}#simSection small{font-size:14px}</style></head><body><header class="page-head"><div><h1>lil bulle · POS</h1><p>ขายหน้าบูท · V10.43</p></div><a href="<?= webAppUrl ?>" target="_blank" rel="noopener">เปิดหน้างานสต๊อก ↗</a></header>    <div class="card mt-4 nav-target" id="boothPosCard" style="border-top:4px solid #DB9A60;">
+      <header class="card-header" style="background:#FFF7ED;"><p class="card-header-title">🛍️ Booth POS · บันทึกยอดขายเท่านั้น <span class="tag is-light ml-2">V10.43</span></p></header>
+      <div class="card-content p-4">
+        <p class="intro">เลือกงาน → กดสินค้า → ระบุราคาขาย → ยืนยันรับเงิน</p><div id="posReceipt" role="status" aria-live="polite" hidden></div><div id="posPending" hidden><p>มีบิลรอตรวจสอบผล กรุณาลองส่งบิลเดิมอีกครั้ง หรือดูบิลล่าสุดก่อนเริ่มบิลใหม่</p><button onclick="posRetry()">ส่งบิลเดิมอีกครั้ง</button> <button onclick="posReleasePending()">ตรวจสอบแล้ว / เริ่มบิลใหม่</button></div>
+        <div class="columns is-multiline pos-top">
+          <div class="column is-12-tablet is-4-desktop">
+            <label class="label is-small">เลือกงานบูทที่ขาย</label>
+            <div class="select is-fullwidth mb-2"><select id="posBooth" onchange="posChooseBooth(this)"><option value="">-- เลือกงานบูท --</option></select></div>
+            <details class="box" style="background:#FAFAF9;"><summary>เปิดงานใหม่</summary>
+              <p class="has-text-weight-bold mb-2">＋ เปิดงาน POS ใหม่ (ไม่เกี่ยวกับใบเบิก)</p>
+              <div class="columns is-mobile is-multiline">
+                <div class="column is-12"><input id="posNewName" class="input is-small" placeholder="ชื่องาน เช่น Baby Fair"></div>
+                <div class="column is-6"><input id="posNewLocation" class="input is-small" placeholder="สถานที่"></div>
+                <div class="column is-6"><input id="posNewStaff" class="input is-small" placeholder="ผู้เปิดงาน"></div>
+                <div class="column is-6"><label class="label is-small">ค่าเช่าบูท (บาท)</label><input id="posRent" type="number" min="0" step="0.01" class="input is-small" value="0"></div>
+                <div class="column is-6"><label class="label is-small">ค่าใช้จ่ายอื่น (บาท)</label><input id="posOther" type="number" min="0" step="0.01" class="input is-small" value="0"></div>
+                <div class="column is-12"><input id="posIssueRef" class="input is-small" placeholder="เลขเบิกเดิม (ถ้าต้องการตรวจเทียบเท่านั้น)"></div>
+              </div>
+              <button class="button is-small is-info is-light" id="posCreateButton" onclick="posCreateBooth()">เปิดงาน POS</button>
+            </details>
+          </div>
+          <div class="column is-12-tablet is-8-desktop">
+            <p class="has-text-weight-bold mb-2">กดรูปสินค้าเพื่อเพิ่มรายการ</p>
+            <div id="posProducts" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"><p class="help">กำลังโหลดสินค้า...</p></div>
+            <p class="help mt-2">รูปสินค้าจริงใส่ URL ได้ในแท็บ BoothPOS_Products · หากยังไม่ใส่รูป จะแสดงช่องชื่อสินค้าแทน (ไม่สร้างภาพสินค้าปลอม)</p>
+          </div>
+        </div>
+        <div class="box mt-3 pos-cart" style="border:1px solid #F2D4B7;">
+          <p class="has-text-weight-bold mb-2">🧺 ตะกร้า · ลูกค้า 1 คน ซื้อได้หลายรายการ</p>
+          <div style="overflow-x:auto"><table class="table is-fullwidth is-narrow" style="font-size:.85rem"><thead><tr><th>สินค้า</th><th>จำนวน</th><th>ราคาขายจริง/ชิ้น</th><th>รวม</th><th></th></tr></thead><tbody id="posCartRows"><tr><td colspan="5">ยังไม่มีสินค้า</td></tr></tbody></table></div>
+          <div class="columns is-mobile is-multiline">
+            <div class="column is-6"><input id="posSeller" class="input is-small" placeholder="ชื่อพนักงานขาย"></div>
+            <div class="column is-6"><div class="select is-small is-fullwidth"><select id="posPay"><option value="TRANSFER">โอนเงิน (ตรวจยอดเอง)</option><option value="CASH">เงินสด</option><option value="CARD">บัตร</option><option value="OTHER">อื่น ๆ</option></select></div></div>
+            <div class="column is-12"><input id="posNote" class="input is-small" placeholder="หมายเหตุ / ส่วนลด / โปรโมชั่น"></div>
+            <div class="column is-12"><label class="checkbox"><input type="checkbox" id="posPaymentConfirmed"> ตรวจสอบการรับชำระเงินแล้ว (กรณีโอน ให้ตรวจในแอปธนาคารก่อน)</label></div>
+          </div>
+          <div class="is-flex is-justify-content-space-between is-align-items-center mb-3"><b>ยอดบิลนี้</b><strong id="posTotal" style="font-size:1.5rem;color:#9A4B23">฿0.00</strong></div>
+          <button id="posSaveButton" class="button is-primary is-fullwidth" onclick="posSaveBill()">บันทึกยอดขาย (ไม่ตัดสต๊อก)</button>
+        </div>
+        <section class="box" id="simSection">
+<div class="history-head"><h2>คงเหลือคาดการณ์ / ตรวจยอดเลิกงาน</h2><button onclick="simLoad()">รีเฟรชยอดจำลอง</button></div>
+<p class="help">นำไป + เติม − ขาย POS − แจก/เทสเตอร์/ชำรุด · แยกจากสต๊อกจริง · เริ่มต้นให้กรอกยอดนำไปตั้งแต่เริ่มงาน รวมสินค้าที่ขายไปแล้ว</p>
+<p id="simStatus" role="status">เลือกงานก่อน</p>
+<details><summary>ตั้งยอดเริ่มต้น / เติมของ / แจก / เทสเตอร์ / ชำรุด</summary>
+<p class="help">กรอกเฉพาะสินค้าที่ทำรายการ ช่องว่างข้ามได้ ตั้งยอดเริ่มต้นได้ครั้งเดียวต่อสินค้า ใส่ 0 หากไม่ได้นำไป เกณฑ์เตือนตั้งตอนเริ่มต้น</p>
+<label for="simKind">ประเภท</label><select id="simKind"><option value="OPEN">ยอดนำไปเริ่มงาน</option><option value="ADD">เติมของระหว่างงาน</option><option value="FREE">แจก</option><option value="TESTER">เทสเตอร์</option><option value="DAMAGE">ชำรุด</option></select>
+<div class="table-scroll"><table class="table"><thead><tr><th>สินค้า</th><th>จำนวน</th><th>เตือนเมื่อเหลือ (ตั้งเริ่มต้น)</th></tr></thead><tbody id="simMoveRows"></tbody></table></div>
+<label for="simStaff">ผู้บันทึก / ผู้ตรวจ</label><input class="input" id="simStaff" placeholder="ชื่อทีมงาน">
+<label for="simMoveNote">หมายเหตุรายการ</label><input class="input" id="simMoveNote" maxlength="250">
+<button id="simMoveButton" onclick="simMove()">บันทึกยอดจำลอง</button>
+</details>
+<div class="table-scroll"><table class="table"><thead><tr><th>สินค้า</th><th>นำไป</th><th>เติม</th><th>ขาย</th><th>แจก/เทสเตอร์/ชำรุด</th><th>ควรเหลือ</th><th>นับจริงตอนนี้</th></tr></thead><tbody id="simCountRows"></tbody></table></div>
+<h3>ตรวจเงินขายของวันนี้</h3><p class="help">กรอกยอดรับจากการขายวันนี้เท่านั้น เงินสดไม่รวมเงินทอนตั้งต้น และให้บวกเงินขายที่นำออกจากลิ้นชักคืนก่อนเทียบ · โอน/บัตรตรวจจากหลักฐานจริง ไม่ใช่ยอดทั้งบัญชี</p>
+<div class="table-scroll"><table class="table"><thead><tr><th>วิธีชำระ</th><th>POS วันนี้</th><th>รับจริงวันนี้</th></tr></thead><tbody id="simMoneyRows"></tbody></table></div>
+<label for="simChecker">ผู้ตรวจยอดเลิกงาน</label><input class="input" id="simChecker" placeholder="ชื่อผู้ตรวจ">
+<label for="simCheckNote">หมายเหตุ / เหตุผลส่วนต่าง</label><input class="input" id="simCheckNote" maxlength="500" placeholder="หากยอดต่างกัน ต้องระบุเหตุผล">
+<button id="simCheckButton" onclick="simCheck()">บันทึกตรวจยอดวันนี้</button>
+<p class="help">บันทึกสินค้าเป็นยอดคงเหลือสะสมของงาน ณ เวลาตรวจ ส่วนเงินเปรียบเทียบเฉพาะวันนี้ · บันทึกตรวจได้ทุกวันโดยยังไม่ปิดงาน</p>
+<div id="simChecks"></div><div id="simRetry" hidden><p>ยังยืนยันผลไม่ได้ ลองส่งรายการเดิมก่อนทำรายการใหม่</p><button onclick="simSend()">ส่งรายการเดิมอีกครั้ง</button><button onclick="simRelease()">ตรวจสอบแล้ว / ปลดคำขอค้าง</button></div>
+</section><section class="box" id="teamHistory">
+  <div class="history-head"><h2>ยอดวันนี้และบิลล่าสุด</h2><button onclick="posLoadHistory()">รีเฟรชบิล</button></div>
+  <p id="posToday">เลือกงานเพื่อดูยอดวันนี้</p>
+  <div class="table-scroll"><table class="table is-fullwidth"><thead><tr><th>เลขบิล / เวลา</th><th>ผู้ขาย</th><th>ชำระ</th><th>ยอดเงิน</th><th>สถานะ</th></tr></thead><tbody id="posHistoryRows"></tbody></table></div>
+  <p class="help">แสดง 80 บิลล่าสุดของงานที่เลือก · ยอดวันนี้รวมทุกบิลที่ชำระแล้วตามเวลาไทย · กดรีเฟรชเพื่อดูบิลจากเครื่องอื่น</p>
+</section><div class="box" style="border-left:4px solid #0F766E">
+          <p class="has-text-weight-bold mb-2">📊 รายงานสำหรับบอส</p>
+          <p class="help">ใส่ PIN บอสเพื่อดูรายงาน · รายได้หลังหักค่าเช่าและค่าใช้จ่าย <b>ยังไม่ใช่กำไรสุทธิ</b> เพราะไม่ได้หักต้นทุนสินค้า</p>
+          <div class="buttons mb-2"><button onclick="posBossLogout()">ออกจากโหมดบอส</button>
+            <button class="button is-small is-link is-light" onclick="posLoadReport()">ดูยอดรายวัน / รวมทั้งงาน</button>
+            <button id="posCloseButton" class="button is-small is-danger is-light" onclick="posCloseBooth()">จบงาน POS + สรุปทั้งหมด</button>
+          </div>
+          <p class="help">ปุ่มจบงาน POS ใช้ PIN บอส และหยุดรับบิลใหม่เฉพาะ POS งานนั้น <b>ไม่ปิดใบเบิก–คืนสต๊อก</b></p>
+          <div id="posReport">เลือกรายการบูทและเข้าโหมดบอสก่อน</div>
+        </div>
+      </div>
+    </div>
+
+<div id="toast" role="status" hidden></div><script>let currentPin='';
+function escapeHtml(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
+let toastTimer;
+function showToast(msg,err=false){const t=document.getElementById('toast');t.textContent=msg;t.style.background=err?'#a62c25':'#254c44';t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,err?7000:3500);}
+    // V10.41 POS: isolated revenue capture; no inventory calls.
+    let posProducts=[],posBooths=[],posCart=[],posSaving=false,posRequestId='',posPendingPayload=null,posSelected='',posHistoryVersion=0,posCreateBusy=false;
+    const posEl=id=>document.getElementById(id);
+    const posBaht=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+    function posLoad(selectId){
+      google.script.run.withSuccessHandler(data=>{
+        posProducts=data.products||[];posBooths=data.booths||[];
+        const selected=posEl('posBooth').value;
+        posEl('posBooth').innerHTML='<option value="">-- เลือกงานบูท --</option>'+posBooths.map(b=>`<option value="${escapeHtml(b.id)}">${escapeHtml(b.name)} · ${escapeHtml(b.id)}</option>`).join('');
+        if(posBooths.some(b=>b.id===(selectId||selected)))posEl('posBooth').value=selectId||selected;
+        posSelectBooth();
+        posEl('posProducts').innerHTML=posProducts.map(p=>`<button type="button" onclick="posAdd(${escapeHtml(JSON.stringify(p.sku))})" style="background:white;border:1px solid #e5e7eb;border-radius:12px;padding:9px;cursor:pointer;text-align:center;min-height:225px;overflow:hidden">${p.image?`<img src="${escapeHtml(p.image)}" alt="${escapeHtml(p.name)}" style="width:100%;height:165px;object-fit:contain" onerror="this.style.display='none'">`:`<div style="height:165px;display:flex;align-items:center;justify-content:center;background:#F7F4EF;border-radius:8px;font-weight:bold;color:#755A4B">${escapeHtml(p.name)}</div>`}<div style="font-size:1.05rem;font-weight:bold;margin-top:6px">${escapeHtml(p.name)}</div></button>`).join('');
+        if(posPendingPayload)posLock(true);
+      }).withFailureHandler(e=>showToast('POS โหลดไม่สำเร็จ: '+e.message,true)).posInitV1040();
+    }
+    function posSelectBooth(){
+      const b=posBooths.find(x=>x.id===posEl('posBooth').value);
+      if(b&&b.staff&&!posEl('posSeller').value)posEl('posSeller').value=b.staff;
+      const closed=!!b&&b.status==='CLOSED';
+      posEl('posSaveButton').disabled=closed;
+      posEl('posSaveButton').textContent=closed?'งาน POS ปิดแล้ว (บันทึกขายไม่ได้)':'บันทึกยอดขาย (ไม่ตัดสต๊อก)';
+      posEl('posCloseButton').disabled=!b||closed||posSaving||!!posPendingPayload;
+      posSelected=posEl('posBooth').value;posLoadHistory();simLoad();
+    }
+    function posCreateBooth(){
+      if(posCreateBusy||posSaving||posPendingPayload||simPending)return;
+      if(posCart.length&&!confirm('เปิดงานใหม่และล้างตะกร้าที่ยังไม่บันทึก?'))return;
+      const data={name:posEl('posNewName').value,location:posEl('posNewLocation').value,staff:posEl('posNewStaff').value,rent:posEl('posRent').value,other:posEl('posOther').value,issueNo:posEl('posIssueRef').value};
+      if(!data.name.trim()||!data.staff.trim())return showToast('กรอกชื่องานและพนักงานก่อน',true);
+      posCreateBusy=true;posLock(true);
+      google.script.run.withSuccessHandler(r=>{posCreateBusy=false;posLock(false);posCart=[];posRenderCart();showToast('เปิด POS แล้ว: '+r.id);posLoad(r.id);posEl('posSeller').value=data.staff;}).withFailureHandler(e=>{posCreateBusy=false;posLock(false);showToast(e.message,true);}).posCreateBoothV1040(data);
+    }
+    function posAdd(sku){if(posSaving||posPendingPayload||posCreateBusy||simPending)return;
+      if(!posEl('posBooth').value)return showToast('เลือกงานบูทก่อนเพิ่มสินค้า',true);
+      if(posBooths.some(b=>b.id===posEl('posBooth').value&&b.status==='CLOSED'))return showToast('งาน POS ปิดแล้ว เพิ่มสินค้าไม่ได้',true);
+      const p=posProducts.find(x=>x.sku===sku);if(!p)return;
+      const found=posCart.find(x=>x.sku===sku);
+      if(found)found.qty++;else posCart.push({sku:sku,name:p.name,qty:1,price:p.price||0});
+      posRenderCart();
+    }
+    function posChange(i,field,value){if(posSaving||posPendingPayload||posCreateBusy||simPending)return;
+      const row=posCart[i];if(!row)return;
+      if(field==='qty'){const n=Number(value);row.qty=Number.isInteger(n)&&n>0?Math.min(n,10000):1;}
+      if(field==='price'){const n=Number(value);row.price=isFinite(n)&&n>=0?Math.min(n,100000000):0;}
+      posRenderCart(false);
+    }
+    function posRemove(i){if(posSaving||posPendingPayload||posCreateBusy||simPending)return;posCart.splice(i,1);posRenderCart();}
+    function posRenderCart(redraw=true){
+      if(redraw)posEl('posCartRows').innerHTML=posCart.length?posCart.map((x,i)=>`<tr><td>${escapeHtml(x.name)}</td><td><input aria-label="จำนวน" class="input is-small" style="width:68px" type="number" min="1" step="1" value="${x.qty}" onchange="posChange(${i},'qty',this.value)"></td><td><input aria-label="ราคาต่อชิ้น" class="input is-small" style="width:105px" type="number" min="0" step="0.01" value="${x.price}" onchange="posChange(${i},'price',this.value)"></td><td>${posBaht(x.qty*x.price)}</td><td><button class="button is-small is-danger is-light" onclick="posRemove(${i})">ลบ</button></td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีสินค้า</td></tr>';
+      else posEl('posCartRows').querySelectorAll('tr').forEach((tr,i)=>{if(posCart[i])tr.cells[3].textContent=posBaht(posCart[i].qty*posCart[i].price);});
+      posEl('posTotal').textContent=posBaht(posCart.reduce((s,x)=>s+x.qty*x.price,0));
+    }
+    function posSaveBill(){
+      if(posSaving||posPendingPayload||posCreateBusy||simPending)return;
+      const boothId=posEl('posBooth').value,staff=posEl('posSeller').value.trim();
+      if(!boothId||!staff||!posCart.length)return showToast('เลือกบูท ใส่ชื่อผู้ขาย และเพิ่มสินค้า',true);
+      if(posBooths.some(b=>b.id===boothId&&b.status==='CLOSED'))return showToast('งาน POS ปิดแล้ว',true);
+      if(!posEl('posPaymentConfirmed').checked)return showToast('กรุณายืนยันว่าได้รับเงินแล้วก่อนบันทึกบิล',true);
+      const total=posCart.reduce((s,x)=>s+x.qty*x.price,0);
+      if(posCart.some(x=>!Number.isFinite(Number(x.price))||Number(x.price)<=0))return showToast('กรุณาใส่ราคาขายจริงทุกสินค้าให้มากกว่า 0 บาท',true);
+      if(!confirm('ยืนยันบันทึกยอดขาย '+posBaht(total)+' ?\nPOS จะไม่ตัดสต๊อก'))return;
+      posRequestId=String(Date.now())+'-'+Math.random().toString(36).slice(2);
+      posPendingPayload={boothId:boothId,staff:staff,payment:posEl('posPay').value,note:posEl('posNote').value,requestId:posRequestId,items:posCart.map(x=>({sku:x.sku,qty:x.qty,price:x.price}))};
+      try{sessionStorage.setItem('lilbulle-pos-pending',JSON.stringify(posPendingPayload));}catch(e){}
+      posRetry();
+    }
+    function posLock(locked){
+      document.querySelectorAll('#posBooth,#posSeller,#posPay,#posNote,#posPaymentConfirmed,#posCartRows input,#posCartRows button,#posProducts button,#posSaveButton,#posCreateButton,#posCloseButton').forEach(el=>el.disabled=locked);
+      if(!locked)posSelectBooth();
+    }
+    function posRetry(){
+      if(posSaving||!posPendingPayload)return;
+      posSaving=true;posLock(true);posEl('posPending').hidden=true;
+      const sent=posPendingPayload;
+      google.script.run.withSuccessHandler(r=>{
+        posSaving=false;posPendingPayload=null;posRequestId='';
+        try{sessionStorage.removeItem('lilbulle-pos-pending');}catch(e){}
+        const receipt=posEl('posReceipt');receipt.hidden=false;
+        receipt.textContent='✓ บิลล่าสุดบันทึกสำเร็จ · '+r.id+' · '+posBaht(r.total)+(r.duplicate?' (บิลเดิม ไม่มีการบันทึกซ้ำ)':'');
+        posCart=[];posEl('posNote').value='';posEl('posPaymentConfirmed').checked=false;posRenderCart();posLock(false);
+        showToast('บันทึกบิลสำเร็จ');
+      }).withFailureHandler(e=>{
+        posSaving=false;posEl('posPending').hidden=false;
+        showToast('ยังยืนยันผลบิลไม่ได้: '+e.message+' · ตรวจรายการบิลหรือลองส่งบิลเดิม',true);
+        posLoadHistory();
+      }).posSaveBillV1040(sent);
+    }
+    function posReleasePending(){
+      if(posSaving||!confirm('ตรวจบิลล่าสุดแล้วใช่ไหม? หากมีบิลนี้แล้ว ห้ามคีย์ขายซ้ำ หากยังไม่มี ควรลองส่งบิลเดิมก่อน ยืนยันล้างคำขอที่ค้าง?'))return;
+      posPendingPayload=null;posRequestId='';posCart=[];
+      try{sessionStorage.removeItem('lilbulle-pos-pending');}catch(e){}
+      posEl('posPending').hidden=true;posEl('posPaymentConfirmed').checked=false;posRenderCart();posLock(false);
+    }
+    function posLoadReport(){
+      if(!currentPin){const pin=prompt('กรอก PIN บอส');if(!pin)return;currentPin=pin.trim();}
+      const id=posEl('posBooth').value;if(!id)return showToast('เลือกบูทก่อน',true);
+      posEl('posReport').textContent='กำลังโหลด...';
+      google.script.run.withSuccessHandler(r=>{
+        const pay=Object.keys(r.payments).map(k=>`<li>${escapeHtml(k)}: ${posBaht(r.payments[k])}</li>`).join('');
+        const prod=r.products.map(x=>`<tr><td>${escapeHtml(x.name)}</td><td>${x.qty}</td><td>${posBaht(x.amount)}</td></tr>`).join('');
+        let comp='<p class="help">ไม่ได้ระบุเลขเบิกสำหรับตรวจเทียบ</p>';
+        if(Array.isArray(r.comparison))comp='<p class="help">เปรียบเทียบจำนวนขาย POS กับ (เบิก − คืน) ในระบบเดิม ไม่ใช่การปรับสต๊อก และส่วนต่างอาจเกิดจากแจกฟรี/ชำรุด</p><table class="table is-narrow is-fullwidth"><thead><tr><th>SKU</th><th>POS</th><th>เบิก−คืน</th><th>ต่างกัน</th></tr></thead><tbody>'+r.comparison.map(x=>`<tr><td>${escapeHtml(x.sku)}</td><td>${x.posQty}</td><td>${x.eventDifference}</td><td>${x.difference}</td></tr>`).join('')+'</tbody></table>';
+        else if(r.comparison&&r.comparison.error)comp='<p class="help has-text-danger">'+escapeHtml(r.comparison.error)+'</p>';
+        const days=(r.daily||[]).map(d=>`<tr><td>${escapeHtml(d.date)}</td><td>${d.billCount}</td><td>${posBaht(d.total)}</td><td>${Object.keys(d.payments||{}).map(k=>escapeHtml(k)+': '+posBaht(d.payments[k])).join('<br>')}</td></tr>`).join('');
+        const dailyHtml=`<p class="has-text-weight-bold mt-3">ยอดขายแยกตามวัน</p><div style="overflow-x:auto"><table class="table is-narrow is-fullwidth"><thead><tr><th>วันที่</th><th>บิล</th><th>ยอดขาย</th><th>ช่องทางรับเงิน</th></tr></thead><tbody>${days||'<tr><td colspan="4">ยังไม่มียอดขาย</td></tr>'}</tbody></table></div>`;
+        posEl('posReport').innerHTML=`<p><b>${escapeHtml(r.booth.name)}</b> · ${r.booth.status==='CLOSED'?'<span class="tag is-success">ปิดงาน POS แล้ว</span>':'<span class="tag is-warning">กำลังขาย</span>'}</p>${r.booth.closedAt?`<p class="help">ปิดงาน: ${escapeHtml(r.booth.closedAt)}</p>`:''}${dailyHtml}<div class="columns is-mobile is-multiline"><div class="column is-6"><b>ยอดขาย ${posBaht(r.total)}</b></div><div class="column is-6">บิล ${r.billCount} ใบ</div><div class="column is-6">ค่าเช่า ${posBaht(r.rent)}</div><div class="column is-6">ค่าใช้จ่ายอื่น ${posBaht(r.other)}</div><div class="column is-12"><b style="color:${r.net<0?'#b91c1c':'#0f766e'}">รายได้หลังหักค่าใช้จ่ายบูท ${posBaht(r.net)}</b><p class="help">ยังไม่หักต้นทุนสินค้า ไม่ใช่กำไรสุทธิ</p></div></div><p><b>แยกวิธีชำระ</b></p><ul>${pay}</ul><p class="mt-2"><b>สินค้าที่ขายผ่าน POS</b></p><table class="table is-narrow is-fullwidth"><thead><tr><th>สินค้า</th><th>ชิ้น</th><th>ยอดเงิน</th></tr></thead><tbody>${prod}</tbody></table><p><b>เทียบยอดทีมงาน</b></p>${comp}<p><b>รายการบิลล่าสุด</b></p><div style="max-height:220px;overflow:auto"><table class="table is-narrow is-fullwidth"><tbody>${r.bills.map(b=>`<tr><td>${escapeHtml(b.id)}</td><td>${escapeHtml(b.staff)}</td><td>${posBaht(b.amount)}</td><td>${escapeHtml(b.status)}</td>${b.status==='PAID'?`<td><button class="button is-small is-danger is-light" onclick="posVoid('${escapeHtml(b.id)}')">ยกเลิก</button></td>`:''}</tr>`).join('')}</tbody></table></div>`;
+      }).withFailureHandler(e=>{currentPin='';posEl('posReport').textContent='โหลดรายงานไม่สำเร็จ: '+e.message;}).posReportV1040(currentPin,id);
+    }
+    function posCloseBooth(){
+      if(posSaving||posPendingPayload||simPending)return showToast('ตรวจรายการที่ค้างก่อน',true);
+      const id=posEl('posBooth').value;if(!id)return showToast('เลือกงานก่อน',true);
+      if(!simState||simState.boothId!==id||!simState.checks.length)return showToast('บันทึกตรวจยอดวันนี้ก่อนปิดงาน',true);
+      const last=simState.checks[0];if(!last.fresh)return showToast('โหลดและตรวจยอดใหม่ก่อนปิดงาน',true);
+      if(!currentPin){const pin=prompt('กรอก PIN บอสเพื่อปิดงาน');if(!pin)return;currentPin=pin.trim();}
+      if(!confirm(last.snapshot.matched?'ยืนยันปิดงาน POS ทั้งงาน? ยอดสินค้าและเงินตรงกันตามการตรวจล่าสุด':'มีส่วนต่างสินค้า/เงินตามรายงานตรวจล่าสุด บอสยืนยันรับทราบและปิดงานหรือไม่?'))return;
+      posSaving=true;posLock(true);
+      google.script.run.withSuccessHandler(()=>{posSaving=false;posCart=[];posRenderCart();posLock(false);posLoad(id);posLoadReport();showToast('ปิดงาน POS และเก็บผลตรวจแล้ว');}).withFailureHandler(e=>{posSaving=false;posLock(false);currentPin='';showToast(e.message,true);simLoad();}).posCloseBoothV1041(currentPin,id,true);
+    }
+    function posVoid(id){if(!currentPin)return showToast('เข้าโหมดบอสก่อน',true);const reason=prompt('เหตุผลยกเลิกบิล (อย่างน้อย 5 ตัวอักษร)');if(reason===null)return;if(!confirm('ยืนยันยกเลิกบิล '+id+'?'))return;google.script.run.withSuccessHandler(()=>{showToast('ยกเลิกบิลแล้ว');posLoadReport();posLoadHistory();simLoad();}).withFailureHandler(e=>showToast(e.message,true)).posVoidBillV1040(currentPin,id,reason);}
+
+
+
+    function posChooseBooth(select){
+      if(posSaving||posPendingPayload||posCreateBusy||simPending){select.value=posSelected;return;}
+      if(posCart.length&&!confirm('เปลี่ยนงานและล้างตะกร้าที่ยังไม่บันทึก?')){select.value=posSelected;return;}
+      posCart=[];posRenderCart();posEl('posReceipt').hidden=true;posEl('posPaymentConfirmed').checked=false;posEl('posNote').value='';
+      posEl('posReport').textContent='กดดูรายงานสำหรับงานที่เลือก';posSelectBooth();
+    }
+    function posBossLogout(){currentPin='';posEl('posReport').textContent='ออกจากโหมดบอสแล้ว';showToast('ออกจากโหมดบอสแล้ว');}
+    function posLoadHistory(){
+      const id=posEl('posBooth').value,version=++posHistoryVersion;
+      posEl('posHistoryRows').innerHTML='';posEl('posToday').textContent=id?'กำลังโหลดบิล...':'เลือกงานเพื่อดูยอดวันนี้';
+      if(!id)return;
+      google.script.run.withSuccessHandler(r=>{
+        if(version!==posHistoryVersion||id!==posEl('posBooth').value)return;
+        const booth=posBooths.find(b=>b.id===id);if(booth)booth.status=r.status;
+        if(!posSaving&&!posPendingPayload&&!simPending){posEl('posSaveButton').disabled=r.status==='CLOSED';posEl('posCloseButton').disabled=r.status==='CLOSED';}
+        posEl('posToday').textContent='วันนี้ '+r.today+' · '+r.count+' บิล · '+posBaht(r.total)+(r.status==='CLOSED'?' · ปิดงานแล้ว':'');
+        posEl('posHistoryRows').innerHTML=r.bills.length?r.bills.map(b=>`<tr><td>${escapeHtml(b.id)}<br><small>${escapeHtml(b.date)}</small></td><td>${escapeHtml(b.staff)}</td><td>${escapeHtml(posPaymentName(b.payment))}</td><td>${posBaht(b.amount)}</td><td>${b.status==='PAID'?'ชำระแล้ว':b.status==='VOID'?'ยกเลิก':escapeHtml(b.status)}</td></tr>`).join(''):'<tr><td colspan="5">ยังไม่มีบิลในงานนี้</td></tr>';
+      }).withFailureHandler(e=>{if(version===posHistoryVersion)posEl('posToday').textContent='โหลดบิลไม่สำเร็จ: '+e.message;}).posTeamHistoryV1042(id);
+    }
+    function posPaymentName(k){return {CASH:'เงินสด',TRANSFER:'โอนเงิน',CARD:'บัตร',OTHER:'อื่น ๆ'}[k]||k;}
+    window.addEventListener('load',()=>{
+      try{posPendingPayload=JSON.parse(sessionStorage.getItem('lilbulle-pos-pending')||'null');}catch(e){}
+      posLoad(posPendingPayload?posPendingPayload.boothId:undefined);
+      if(posPendingPayload){posEl('posPending').hidden=false;posLock(true);}
+    });
+    window.addEventListener('beforeunload',e=>{if(posSaving||posPendingPayload||simPending||posCart.length){e.preventDefault();e.returnValue='';}});
+let simState=null,simVersion=0,simPending=null,simSending=false;
+const simId=()=>String(Date.now())+'-'+Math.random().toString(36).slice(2);
+function simLoad(){
+  const id=posEl('posBooth').value,version=++simVersion;
+  simState=null;posEl('simStatus').textContent=id?'กำลังโหลดคงเหลือคาดการณ์...':'เลือกงานก่อน';
+  ['simMoveRows','simCountRows','simMoneyRows','simChecks'].forEach(k=>posEl(k).innerHTML='');
+  if(!id)return;
+  google.script.run.withSuccessHandler(s=>{
+    if(version!==simVersion||id!==posEl('posBooth').value)return;
+    simState=s;
+    const low=s.products.filter(p=>p.low),unready=s.products.filter(p=>!p.ready);
+    posEl('simStatus').textContent='งาน '+s.name+' · ยอดขายวันนี้ '+posBaht(Object.values(s.payments).reduce((a,b)=>a+b,0))+' · รวมทั้งงาน '+posBaht(s.allTotal)+(unready.length?' · ยังไม่ตั้งยอดเริ่มต้น '+unready.length+' สินค้า':'')+(low.length?' · ถึงเกณฑ์เตือน: '+low.map(p=>p.name+' เหลือ '+p.expected).join(', '):'');
+    posEl('simStatus').className=low.length||unready.length?'sim-warning':'sim-ok';
+    posEl('simMoveRows').innerHTML=s.products.map((p,i)=>`<tr><td>${escapeHtml(p.name)}<br><small>${p.ready?'ตั้งยอดแล้ว':'ยังไม่ตั้งยอด'}</small></td><td><input aria-label="จำนวน ${escapeHtml(p.name)}" data-index="${i}" class="simMoveQty" type="number" min="0" step="1" placeholder="ข้าม"></td><td><input aria-label="เกณฑ์เตือน ${escapeHtml(p.name)}" class="simThreshold" type="number" min="0" step="1" value="${p.threshold}"></td></tr>`).join('');
+    posEl('simCountRows').innerHTML=s.products.map((p,i)=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.opening}</td><td>${p.added}</td><td>${p.sold}</td><td>${p.out}</td><td class="${p.low?'sim-warning':''}">${p.ready?p.expected:'ยังไม่ตั้งยอด'}</td><td><input aria-label="นับจริง ${escapeHtml(p.name)}" class="simActualQty" type="number" min="0" step="1" ${p.ready?'':'disabled'}></td></tr>`).join('');
+    posEl('simMoneyRows').innerHTML=Object.keys(s.payments).map(k=>`<tr><td>${posPaymentName(k)}</td><td>${posBaht(s.payments[k])}</td><td><input aria-label="รับจริง ${posPaymentName(k)}" class="simMoneyActual" data-method="${k}" type="number" min="0" step="0.01" placeholder="ระบุยอด"></td></tr>`).join('');
+    posEl('simChecks').innerHTML='<h3>ผลตรวจล่าสุด (เก็บย้อนหลัง 10 ครั้งบนหน้านี้)</h3>'+s.checks.map(c=>`<details ${c===s.checks[0]?'open':''}><summary>${escapeHtml(c.at)} · ${escapeHtml(c.staff)} · ${c.snapshot.matched?'ยอดตรงกัน':'มีส่วนต่าง'} · ${c.fresh?'ตรงกับข้อมูลปัจจุบัน':'ข้อมูลเปลี่ยน / คนละวัน'}</summary><p>${escapeHtml(c.id)}</p><table class="table"><thead><tr><th>สินค้า</th><th>ควรเหลือ</th><th>นับจริง</th><th>เกิน+/ขาด−</th></tr></thead><tbody>${c.snapshot.stock.map(p=>`<tr><td>${escapeHtml(p.name)}</td><td>${p.expected}</td><td>${p.actual}</td><td class="${p.difference?'sim-warning':'sim-ok'}">${p.difference}</td></tr>`).join('')}</tbody></table><p>เงินขายวันที่ ${escapeHtml(c.date)} · POS รวม ${posBaht(c.snapshot.expectedTotal)} · รับจริงรวม ${posBaht(c.snapshot.actualTotal)} · ต่าง ${posBaht(c.snapshot.moneyDifference)}</p><table class="table"><thead><tr><th>ชำระ</th><th>POS</th><th>รับจริง</th><th>ต่าง</th></tr></thead><tbody>${c.snapshot.money.map(m=>`<tr><td>${posPaymentName(m.method)}</td><td>${posBaht(m.expected)}</td><td>${posBaht(m.actual)}</td><td class="${m.difference?'sim-warning':'sim-ok'}">${posBaht(m.difference)}</td></tr>`).join('')}</tbody></table><p>หมายเหตุ: ${escapeHtml(c.snapshot.note||'—')}</p></details>`).join('');
+    posEl('simMoveButton').disabled=s.status==='CLOSED'||!!simPending;
+    posEl('simCheckButton').disabled=!!simPending;
+    if(simPending)simLock(true);
+  }).withFailureHandler(e=>{if(version===simVersion)posEl('simStatus').textContent='โหลดไม่สำเร็จ: '+e.message;}).posSimDashboardV1043(id);
+}
+function simCanSend(){
+  if(posSaving||posPendingPayload||posCreateBusy||simPending){showToast('ตรวจรายการที่ค้างก่อน',true);return false;}
+  if(!simState||simState.boothId!==posEl('posBooth').value){showToast('เลือกงานและโหลดคงเหลือก่อน',true);return false;}return true;
+}
+function simMove(){
+  if(!simCanSend())return;
+  const kind=posEl('simKind').value,staff=posEl('simStaff').value.trim(),items=[];
+  const rows=[...posEl('simMoveRows').querySelectorAll('tr')];
+  for(let i=0;i<rows.length;i++){
+    const value=rows[i].querySelector('.simMoveQty').value;if(value==='')continue;
+    const p=simState.products[i],q=Number(value),threshold=rows[i].querySelector('.simThreshold').value;
+    if(!Number.isInteger(q)||q<(kind==='OPEN'?0:1)||q>1000000)return showToast('จำนวนไม่ถูกต้อง',true);
+    if((kind==='OPEN'&&p.ready)||(kind!=='OPEN'&&!p.ready))return showToast(kind==='OPEN'?'สินค้านี้ตั้งยอดแล้ว ใช้เติมของแทน':'กรุณาตั้งยอดเริ่มต้นก่อน',true);
+    items.push({sku:p.sku,qty:q,threshold:threshold});
+  }
+  if(!staff||!items.length)return showToast('ใส่ชื่อผู้บันทึกและจำนวนอย่างน้อย 1 สินค้า',true);
+  if(!confirm('บันทึกรายการเฉพาะยอดจำลอง ไม่ปรับสต๊อกจริง ยืนยันหรือไม่?'))return;
+  simPrepare('move',{boothId:simState.boothId,requestId:simId(),staff:staff,kind:kind,items:items,note:posEl('simMoveNote').value});
+}
+function simCheck(){
+  if(!simCanSend())return;
+  if(simState.products.some(p=>!p.ready))return showToast('ตั้งยอดเริ่มต้นทุกสินค้า ใส่ 0 สำหรับสินค้าที่ไม่ได้นำไป',true);
+  const staff=posEl('simChecker').value.trim(),counts=[],money={};
+  const actuals=[...posEl('simCountRows').querySelectorAll('input')];
+  for(let i=0;i<actuals.length;i++){const v=actuals[i].value;if(v===''||!Number.isInteger(Number(v))||Number(v)<0)return showToast('กรอกจำนวนจริงให้ครบ ใส่ 0 ได้',true);counts.push({sku:simState.products[i].sku,actual:Number(v)});}
+  for(const input of posEl('simMoneyRows').querySelectorAll('input')){if(input.value===''||!Number.isFinite(Number(input.value))||Number(input.value)<0)return showToast('กรอกยอดรับจริงทุกช่องทาง ใส่ 0 ได้',true);money[input.dataset.method]=Number(input.value);}
+  if(!staff)return showToast('ใส่ชื่อผู้ตรวจยอด',true);
+  if(!confirm('ยืนยันบันทึกยอดตรวจวันนี้? ถ้ายอดเปลี่ยนระหว่างตรวจ ระบบจะให้โหลดใหม่'))return;
+  simPrepare('check',{boothId:simState.boothId,requestId:simId(),staff:staff,token:simState.token,counts:counts,money:money,note:posEl('simCheckNote').value});
+}
+function simPrepare(kind,payload){
+  simPending={kind:kind,payload:payload};try{sessionStorage.setItem('lilbulle-sim-pending',JSON.stringify(simPending));}catch(e){}simSend();
+}
+function simLock(locked){
+  posLock(locked);
+  document.querySelectorAll('#simSection input,#simSection select,#simMoveButton,#simCheckButton').forEach(el=>el.disabled=locked);
+  if(!locked){posEl('simMoveButton').disabled=!!simState&&simState.status==='CLOSED';}
+}
+function simSend(){
+  if(!simPending||simSending)return;
+  simSending=true;simLock(true);posEl('simRetry').hidden=true;
+  const success=r=>{simSending=false;simPending=null;try{sessionStorage.removeItem('lilbulle-sim-pending');}catch(e){}simLock(false);showToast('บันทึกสำเร็จ '+r.id);};
+  const failure=e=>{simSending=false;posEl('simRetry').hidden=false;showToast('ยังยืนยันผลไม่ได้: '+e.message,true);};
+  const rpc=google.script.run.withSuccessHandler(success).withFailureHandler(failure);
+  if(simPending.kind==='move')rpc.posSimMoveV1043(simPending.payload);else rpc.posSimReconcileV1043(simPending.payload);
+}
+function simRelease(){
+  if(simSending||!confirm('ตรวจผลและรายการล่าสุดแล้วใช่ไหม? หากรายการสำเร็จแล้วห้ามลงซ้ำ หากข้อมูลเปลี่ยนหรือกรอกผิด ให้ปลดคำขอแล้วโหลดใหม่ ยืนยันหรือไม่?'))return;
+  simPending=null;try{sessionStorage.removeItem('lilbulle-sim-pending');}catch(e){}posEl('simRetry').hidden=true;simLock(false);
+}
+window.addEventListener('load',()=>{
+  try{simPending=JSON.parse(sessionStorage.getItem('lilbulle-sim-pending')||'null');}catch(e){}
+  if(simPending){posEl('simRetry').hidden=false;simLock(true);posLoad(simPending.payload.boothId);}
+});
+
+</script></body></html>
