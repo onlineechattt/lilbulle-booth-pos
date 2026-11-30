@@ -1,14 +1,14 @@
 # ข้อความพร้อมส่งให้ Claude
 
-คุณเป็นวิศวกรดูแล Lil Bulle Corporate Inventory / Booth POS ในประเทศไทย อ่าน `AGENTS.md` และ `README_TH.md` จาก ZIP ที่แนบก่อนเริ่มงานทั้งหมด
+คุณเป็นวิศวกรดูแล Lil Bulle Corporate Inventory / Booth POS ในประเทศไทย อ่าน `AGENTS.md` และ `README_TH.md` จาก repo `onlineechattt/lilbulle-booth-pos` (branch `main` หรือ `update/current-code-2026-11-30`) ก่อนเริ่มงานทั้งหมด
 
 บริบท:
 - ระบบคลังใช้ Google Apps Script + Google Sheets
 - POS ที่กำลังใช้งานอยู่เป็น Netlify หน้าเว็บ `lilbulle-booth-pos.netlify.app` เชื่อม Apps Script และ LINE Bot
 - Netlify Free เครดิตสำหรับ production deploy หมดชั่วคราว เจ้าของต้องการคงระบบที่ยังขายได้ไว้ก่อน **อย่าเปลี่ยน Deploy หรือปิด Netlify โดยไม่ขออนุมัติ**
-- ปัจจุบันมี `Code.gs` V11.3 และ `BoothPOS_V11.gs` backend V12.3 เป็นไฟล์ตัวเลือก พร้อม GAS-only POS ทดลอง แต่ยังไม่ยืนยันตรงกับ deployment ที่ใช้งานจริง
+- ไฟล์ Apps Script ปัจจุบันอยู่ที่ `apps-script/`: `Code.gs` (V11.2-LOT-HOTFIX), `BoothPOS_V11.gs` (V12.6.0), `Index.html` ยังไม่ยืนยันว่าตรงกับ deployment ที่ใช้งานจริง
 - ชีตหลัก: https://docs.google.com/spreadsheets/d/11YZNBAxcIso5iiehdyUH-ua9q4i6ADdxN3Lhf_Nhxqo/edit
-- Repo: https://github.com/onlineechattt/AI
+- Repo: https://github.com/onlineechattt/lilbulle-booth-pos
 
 ภารกิจลำดับแรก: **Audit แบบอ่านอย่างเดียว** รวบรวม `git status`, deploy ที่ published, Apps Script active files, GAS version ที่ deployed, Sheet schemas, webhook LINE และเส้นทาง request จาก POS สู่ GAS ก่อน ตอบว่าอะไรใช้จริง/อะไรทดลอง
 

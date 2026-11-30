@@ -1,16 +1,20 @@
 # GitHub active source (read before modifying)
 
-Repository: https://github.com/onlineechattt/AI
-Default branch: `main`
-Last inspected commit: `2acf0652c3b71b98c20f0dcc768c7f438d87039a` (2026-11-10 14:21 UTC)
+Current repository: https://github.com/onlineechattt/lilbulle-booth-pos
+Default branch: `main` (latest on main: `6da0017`)
+Working branch: `update/current-code-2026-11-30` (latest: `ffa7606`) — not yet merged to `main` or deployed.
 
-**Active Netlify front-end paths (not nested ZIP upload folders):**
-- https://github.com/onlineechattt/AI/blob/main/public/app.js — last inspected V12.1.15
-- https://github.com/onlineechattt/AI/blob/main/public/index.html
-- https://github.com/onlineechattt/AI/blob/main/public/bundles.js
-- https://github.com/onlineechattt/AI/blob/main/netlify/functions/pos.mjs — last inspected proxy V12.1.6
-- https://github.com/onlineechattt/AI/blob/main/netlify.toml — publish=`public`, functions=`netlify/functions`
+**Layout (current code):**
+- `public/` — Netlify front-end (`app.js`, `index.html`, `barcode*.js`, `bundles.js`, ...)
+- `netlify/functions/pos.mjs` — Netlify proxy to Apps Script
+- `netlify.toml` — publish=`public`, functions=`netlify/functions`
+- `apps-script/BoothPOS_V11.gs` — Booth POS backend (`lbApi_`, restock, promotions)
+- `apps-script/Code.gs` — Corporate Inventory backend (`doPost` routes `posApi: lilbulle-v11` to `lbApi_`)
+- `apps-script/Index.html` — Corporate Inventory UI
+- `SHA256SUMS.txt` — checksums for the three Apps Script files
 
-**WARNING:** A previous upload created additional directories (`AI-main/AI-main`), and placed Apps Script source files and `patch_repo.py` at the repository root. Those files do not automatically replace the active front-end or Apps Script deployment. The `.py` file is a patching tool, NOT a Netlify function. Do not copy it directly as `app.js`.
+**Not active, do not copy back:** `AI-main/AI-main` nested folders, root-level `.gs`/`.html` copies, `patch_repo.py`, and the superseded `LilBulle_V12.6.0_MANUAL_LINE_EXP` / `pos.html` / `Index_V10.42_REFERENCE.html` folders and ZIPs (removed on the working branch). The `.py` file is a patch tool, not a Netlify function.
 
-The handoff ZIP intentionally does NOT claim to contain a full, fresh checkout of GitHub source. Clone/pull from origin before changing it; reconcile with the current commit rather than applying the old patch blindly.
+Older repository `onlineechattt/AI` (last inspected `2acf0652`) is historical only.
+
+Clone or pull from origin before changing anything, and reconcile with the current commit rather than applying old patches blindly.

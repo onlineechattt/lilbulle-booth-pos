@@ -4,7 +4,7 @@
 **สถานะ:** เอกสารส่งต่อและโค้ดตัวเลือกสำหรับทดสอบเท่านั้น **ไม่ได้ Deploy หรือแก้ข้อมูล Stock/ยอดขายจริง**
 
 ## จุดเริ่มต้น
-- อ่าน `AGENTS.md` และ `docs/CLAUDE_TASK_BRIEF_TH.md` ก่อนแตะโค้ด
+- อ่าน `AGENTS.md` และ `CLAUDE_TASK_BRIEF_TH.md` ก่อนแตะโค้ด
 - โค้ด Apps Script ตัวเลือกสำหรับการทดลอง GAS-only อยู่ใน `apps-script/CANDIDATE_GAS_POS_NOT_DEPLOYED/` (ครบ 4 ไฟล์)
 - `apps-script/LEGACY_REFERENCE_NOT_FOR_DIRECT_REPLACE/` เป็นตัวอย่างหน้า Index เก่า อย่านำไปทับหน้าใช้งานจริง
 - สำหรับเว็บ Netlify ให้ Claude clone ล่าสุดจาก GitHub ตาม `github/REFERENCE_ONLY/GITHUB_SOURCE_URLS.md`
@@ -27,8 +27,8 @@
 ## จุดที่ยังไม่ผ่านการพิสูจน์
 - โค้ดทดลอง GAS-only ยังไม่ได้ทดสอบ end-to-end กับระบบจริง และฟังก์ชันแนบสลิป/LINE บางตัวไม่ครบ
 - Live Apps Script อาจไม่ใช่โค้ดตัวเลือกใน ZIP; ต้อง diff และตรวจ Version deployment
-- GitHub frontend ที่ตรวจล่าสุด `public/app.js` = V12.1.15, Netlify proxy `pos.mjs` = V12.1.6; GAS backend source V12.3 ไม่ได้ทำให้เว็บอัปเดตเอง
+- GitHub frontend บน `main` คือ `public/app.js` และ `netlify/functions/pos.mjs` (branch งานอยู่ V12.6.0); GAS backend ไม่ได้ทำให้เว็บอัปเดตเอง
 - Netlify มีการพัก Production Deploy เนื่องจากเครดิต Free หมด แต่ published site ยังออนไลน์ตามภาพของบอส
 
 ## การนำไฟล์ไปให้ Claude
-อัปโหลด ZIP นี้ใน Claude พร้อมข้อความใน `docs/CLAUDE_TASK_BRIEF_TH.md` และให้ Claude เชื่อมกับ GitHub repo `onlineechattt/AI` / Apps Script ด้วยสิทธิ์ที่เหมาะสม โดยเริ่มจาก Audit (read-only) ไม่ใช่ Deploy ทันที
+ให้ Claude เชื่อมกับ GitHub repo `onlineechattt/lilbulle-booth-pos` พร้อมข้อความใน `CLAUDE_TASK_BRIEF_TH.md` และสิทธิ์ที่เหมาะสม โดยเริ่มจาก Audit (read-only) ไม่ใช่ Deploy ทันที

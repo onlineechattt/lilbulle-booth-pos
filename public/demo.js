@@ -8,7 +8,7 @@ function demoPromotions(db,issue){
    globalPrice:p.price,price:local?.price??p.price,hasOverride:local?.price!=null};
  });
 }
-export const demoProducts=[{sku:'balm',barcode:'0000000000017',name:'Baby Rich Balm',price:290,image:''},{sku:'lotion',barcode:'0000000000024',name:'Organic Lotion',price:390,image:''},{sku:'foam',barcode:'0000000000031',name:'Baby Foam',price:350,image:''},{sku:'mozzie',barcode:'0000000000048',name:'Mozzie Guard',price:190,image:''},{sku:'spray',barcode:'0000000000055',name:'Sanitizer Spray',price:150,image:''}];
+export const demoProducts=[{sku:'balm',name:'Baby Rich Balm',price:290,image:''},{sku:'lotion',name:'Organic Lotion',price:390,image:''},{sku:'foam',name:'Baby Foam',price:350,image:''},{sku:'mozzie',name:'Mozzie Guard',price:190,image:''},{sku:'spray',name:'Sanitizer Spray',price:150,image:''}];
 export const day=()=>new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Bangkok'});
 export function seed(){return {products:structuredClone(demoProducts),booths:[{id:'DEMO-BOOTH',name:'ร้านตัวอย่าง · Baby Fair',location:'ข้อมูลสมมติสำหรับทดลอง'}],received:false,events:[],lots:demoProducts.map(p=>({key:p.sku+'|31/12/2028',sku:p.sku,exp:'31/12/2028',issued:24,returned:0,sold:0,remaining:24}))};}
 export function demoRun(db,action,p={}){
