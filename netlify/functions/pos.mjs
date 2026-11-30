@@ -1,4 +1,4 @@
-// lilbulle POS proxy V12.6.0 | Manual per-bill LINE send + expiry picker
+// lilbulle POS proxy V12.7.0 | Auto LINE per sale + per-bill resend + expiry picker
 import {createHmac, timingSafeEqual} from 'node:crypto';
 const json=(data,status=200,headers={})=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store',...headers}});
 const sign=(s,key)=>createHmac('sha256',key).update(s).digest('base64url');

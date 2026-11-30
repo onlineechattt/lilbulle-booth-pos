@@ -1,6 +1,6 @@
-/** lilbulle POS V12.6.0 | Scoped booth reads + Barcode | Manual LINE sends preserved.
+/** lilbulle POS V12.7.0 | Scoped booth reads | Auto LINE per sale | Barcode removed.
  * Replace this extension in the SAME Apps Script project. API schema remains 11.4.1. */
-var LB_APP_VERSION='12.6.0';
+var LB_APP_VERSION='12.7.0';
 var LB_LEDGER='LilbullePOS_V11';
 function lbDay_(){return Utilities.formatDate(new Date(),'Asia/Bangkok','yyyy-MM-dd');}
 // Sheets may automatically parse yyyy-MM-dd cells as native Date values.
@@ -36,10 +36,7 @@ function lbCentralRestockLots_(state){
 }
 function lbBoothCatalog_(state){
  var allowed={};state.lots.forEach(function(l){allowed[l.sku]=true;});
- var catalog=lbCatalog_().filter(function(p){return !!allowed[p.sku];}),sh=lbSetup_().getSheetByName(POS_SHEETS_.products);
- var rows=sh&&sh.getLastRow()>1?sh.getRange(2,1,sh.getLastRow()-1,6).getDisplayValues():[],codes={},seen={};
- rows.forEach(function(r){if(!allowed[String(r[0])])return;var code=String(r[5]||'').trim();if(!code)return;if(!/^\d{8,14}$/.test(code))throw Error('Barcode ไม่ถูกต้อง: '+r[0]+' กรุณาตั้งคอลัมน์ F เป็นข้อความ');if(seen[code]&&seen[code]!==String(r[0]))throw Error('Barcode ซ้ำในบูธนี้: '+code);seen[code]=String(r[0]);codes[String(r[0])]=code;});
- return catalog.map(function(p){p.barcode=codes[p.sku]||'';return p;});
+ return lbCatalog_().filter(function(p){return !!allowed[p.sku];});
 }
 function lbScopedImages_(p){
  var issue=posText_(p.issueNo,100);if(!issue)throw Error('เลือกบูธก่อนโหลดรูป');
@@ -99,7 +96,7 @@ function lbMutate_(action,p,role){
   p.requestId=posText_(p.requestId,120);p.staff=posText_(p.staff,80);p.issueNo=posText_(p.issueNo,100);
   if(!/^[A-Za-z0-9_-]{1,120}$/.test(p.requestId)||!p.staff)throw Error('กรอกพนักงานและรหัสคำขอ');
   var all=[],old=lbRequestEvent_(p.requestId);
-  if(old){if(old.issue!==String(p.issueNo||'')||old.type!==({receive:'RECEIVE',sale:'SALE',void:'VOID',closeDay:'CLOSE'})[action])throw Error('รหัสคำขอซ้ำกับรายการอื่น');return {success:true,id:old.id,duplicate:true,data:old.data,notificationStatus:lbShouldNotify_(old)?old.notify:'MANUAL',notificationPending:lbShouldNotify_(old)&&old.notify.indexOf('PENDING')===0,notificationError:lbShouldNotify_(old)?old.error:''};}
+  if(old){if(old.issue!==String(p.issueNo||'')||old.type!==({receive:'RECEIVE',sale:'SALE',void:'VOID',closeDay:'CLOSE'})[action])throw Error('รหัสคำขอซ้ำกับรายการอื่น');var dupLine=old.type==='SALE'?lbSaleLineInfo_(old.id,p.issueNo):null;if(dupLine)return {success:true,id:old.id,duplicate:true,data:old.data,notificationStatus:dupLine.status,notificationPending:dupLine.status!=='SENT',notificationError:dupLine.error};return {success:true,id:old.id,duplicate:true,data:old.data,notificationStatus:lbShouldNotify_(old)?old.notify:'MANUAL',notificationPending:lbShouldNotify_(old)&&old.notify.indexOf('PENDING')===0,notificationError:lbShouldNotify_(old)?old.error:''};}
   var s=lbState_(p.issueNo,all=lbEvents_(p.issueNo));if(s.closed)throw Error('ใบเบิกนี้ปิดงานแล้ว');
   var result;
   if(action==='receive'){
@@ -118,6 +115,7 @@ function lbMutate_(action,p,role){
     var sale = lbSaleDetails_(p, s);
     if(p.photoId&&!all.some(function(e){return e.type==='PHOTO'&&e.id===p.photoId&&e.issue===p.issueNo&&e.data.kind==='receipt';}))throw Error('ไม่พบไฟล์แนบ');
     result=lbAppend_('SALE',p,sale);
+    result.lineSale=lbAutoSaleLine_(p,result.id);
    }else if(action==='void'){
     lbRequireBoss_(role);var bill=s.sales.filter(function(e){return e.id===p.billId;})[0];if(!bill)throw Error('ไม่พบบิลที่ยกเลิกได้');if(bill.day!==lbDay_())throw Error('ยกเลิกได้เฉพาะบิลวันนี้ที่ยังไม่ปิดยอด');if(posText_(p.note,500).length<5)throw Error('ระบุเหตุผลอย่างน้อย 5 ตัวอักษร');result=lbAppend_('VOID',p,{billId:p.billId,note:posText_(p.note,500)});
    }else if(action==='closeDay'){
@@ -130,13 +128,26 @@ function lbMutate_(action,p,role){
    }else throw Error('คำสั่งไม่รองรับ');
   }
   // Sales committed in one append; delivery failure must never turn into another sale.
-  result.notificationStatus='MANUAL';result.notificationPending=false;
+  if(result.lineSale){var ls=result.lineSale;delete result.lineSale;result.notificationStatus=ls.status;result.notificationPending=ls.status!=='SENT';result.notificationError=ls.error||'';}
+  else{result.notificationStatus='MANUAL';result.notificationPending=false;}
   return result;
  }finally{lock.releaseLock();}
 }
 // V12.1.15: New marked bill notifications and daily close summaries.
 // V12.1.15: old skipped or unmarked sale notifications are never reactivated.
-function lbShouldNotify_(e){return !!e&&e.type==='SUMMARY'&&e.data&&e.data.notificationPolicy==='MANUAL_SUMMARY';}
+function lbShouldNotify_(e){return !!e&&e.type==='SUMMARY'&&e.data&&(e.data.notificationPolicy==='MANUAL_SUMMARY'||e.data.notificationPolicy==='AUTO_SALE');}
+// V12.7: every new booth sale goes to LINE automatically. The sale is already committed; a LINE failure leaves a PENDING summary for the manual retry button.
+function lbSaleLineInfo_(billId,issue){var s=lbEvents_(issue).filter(function(e){return e.type==='SUMMARY'&&e.data&&e.data.billId===billId;}).slice(-1)[0];if(!s)return null;return {id:s.id,status:s.notify==='SENT'?'SENT':'PENDING',error:s.error||''};}
+function lbAutoSaleLine_(p,billId){
+ try{
+  var events=lbEvents_(p.issueNo),bill=events.filter(function(e){return e.id===billId&&e.type==='SALE';})[0];
+  if(!bill)return {status:'MANUAL',error:'ไม่พบบิลที่บันทึก'};
+  var added=lbAppend_('SUMMARY',{requestId:'AUTO-'+billId,issueNo:p.issueNo,staff:posText_(p.staff,80)},{notificationPolicy:'AUTO_SALE',billId:billId,manualText:lbManualSaleText_(bill,events)});
+  try{lbDeliver_(added.id);}catch(err){return {status:'PENDING',error:String(err.message||err).slice(0,300)};}
+  var info=lbSaleLineInfo_(billId,p.issueNo);
+  return {status:info&&info.status==='SENT'?'SENT':'PENDING',error:info?info.error:''};
+ }catch(err){return {status:'MANUAL',error:String(err.message||err).slice(0,300)};}
+}
 function lbRowShouldNotify_(row){try{return lbShouldNotify_({type:String(row[2]),data:JSON.parse(String(row[7]))});}catch(ignore){return false;}}
 function lbNotifyText_(event){
  if(event.type==='SUMMARY'&&lbShouldNotify_(event))return String(event.data.manualText||'');
@@ -167,8 +178,8 @@ function lbDeliver_(id){
  if(!lbShouldNotify_(e))return;
  try{
   // Persist immutable message before the first attempt: retries must use identical bodies.
-  var payload=e.data,legacyAttempt=!!e.data.notificationText;
-  if(!payload.notificationText){payload.notificationText=lbNotifyText_(e)+lbReceiptLink_(e);var serialized=JSON.stringify(payload);if(serialized.length>49000){payload.notificationText='บูธ '+lbState_(e.issue).name+' วันที่ '+e.day+'\nรายการสะสมยาวมาก กรุณาดูรายการทั้งหมดในหน้า POS\nยอดขายสะสม '+lbSummary_(lbState_(e.issue),e.day).total.toFixed(2)+' บาท'+lbReceiptLink_(e);serialized=JSON.stringify(payload);}sh.getRange(idx+2,8).setValue(serialized);SpreadsheetApp.flush();}
+  var payload=e.data,legacyAttempt=!!e.data.notificationText&&!e.data.textStaged;
+  if(!payload.notificationText){payload.textStaged=true;payload.notificationText=lbNotifyText_(e)+lbReceiptLink_(e);var serialized=JSON.stringify(payload);if(serialized.length>49000){payload.notificationText='บูธ '+lbState_(e.issue).name+' วันที่ '+e.day+'\nรายการสะสมยาวมาก กรุณาดูรายการทั้งหมดในหน้า POS\nยอดขายสะสม '+lbSummary_(lbState_(e.issue),e.day).total.toFixed(2)+' บาท'+lbReceiptLink_(e);serialized=JSON.stringify(payload);}sh.getRange(idx+2,8).setValue(serialized);SpreadsheetApp.flush();}
   var msg=payload.notificationText,chunks=[];
   while(msg.length){var part=msg.slice(0,4200);chunks.push(part);msg=msg.slice(part.length);}
   var batchCount=Math.ceil(chunks.length/5),done=lbLineCompletedBatches_(payload,rows[idx][8],batchCount);
