@@ -27,6 +27,13 @@ function lbBooths_(){
  labels.forEach(function(r,i){if(r[0]&&statuses[i][0]!=='ปิดแล้ว')result[r[0]]={id:r[0],name:r[1],location:statuses[i][1]};});
  return Object.keys(result).map(function(k){return result[k];}).reverse();
 }
+/** V12.6.1 - Central Stock lots (qty>0) for products already in this booth; drives the restock EXP dropdown so staff can only pick real lots. */
+function lbCentralRestockLots_(state){
+ var allowed={};state.lots.forEach(function(l){allowed[l.sku]=true;});
+ var fullToSku={};Object.keys(allowed).forEach(function(sku){var info=getProductInfo(sku);if(info&&info.full)fullToSku[info.full]=sku;});
+ var stockSheet=SpreadsheetApp.openById(SS_ID).getSheetByName('Stock');if(!stockSheet)return [];
+ return getStockRows(stockSheet).filter(function(r){return r.qty>0&&fullToSku[r.full];}).map(function(r){return {sku:fullToSku[r.full],exp:formatExpForSheet_(r.exp),qty:r.qty};});
+}
 function lbBoothCatalog_(state){
  var allowed={};state.lots.forEach(function(l){allowed[l.sku]=true;});
  var catalog=lbCatalog_().filter(function(p){return !!allowed[p.sku];}),sh=lbSetup_().getSheetByName(POS_SHEETS_.products);
@@ -79,7 +86,7 @@ function lbSnapshot_(issue,options){
  state.lineSummaries=events.filter(function(e){return e.type==='SUMMARY';}).map(function(e){return {id:e.id,day:e.day,notify:e.notify,notifyError:e.error};});
  state.closes=events.filter(function(e){return e.type==='CLOSE';}).map(function(e){delete e.data.notificationText;return {id:e.id,day:e.day,staff:e.staff,data:e.data,notify:e.notify,notifyError:e.error};});
  delete state.events;summary.sales=summary.sales.slice(-20);summary.sales.forEach(function(e){delete e.data.notificationText;});state.sales=[];
- return {version:'11.4.1',appVersion:LB_APP_VERSION,notificationPolicy:'MANUAL_SUMMARY',scoped:true,saleContract:2,issueNo:issue,bundlePrices:lbBundlePrices_(),promotions:lbBoothPromotions_(issue),warehouse:[],products:lbBoothCatalog_(state),booths:booths,state:state,summary:summary,historyLimit:20,pendingNotifications:events.filter(function(e){return lbShouldNotify_(e)&&e.notify.indexOf('PENDING')===0;}).length};
+ return {version:'11.4.1',appVersion:LB_APP_VERSION,notificationPolicy:'MANUAL_SUMMARY',scoped:true,saleContract:2,issueNo:issue,bundlePrices:lbBundlePrices_(),promotions:lbBoothPromotions_(issue),warehouse:lbCentralRestockLots_(state),products:lbBoothCatalog_(state),booths:booths,state:state,summary:summary,historyLimit:20,pendingNotifications:events.filter(function(e){return lbShouldNotify_(e)&&e.notify.indexOf('PENDING')===0;}).length};
 }
 function lbAppend_(type,p,data){if(['SALE','VOID'].indexOf(type)>=0)data.notificationPolicy='MANUAL_SUMMARY';var json=JSON.stringify(data);if(json.length>44000)throw Error('ข้อมูลรายการยาวเกินกำหนด');var sh=lbSetup_().getSheetByName(LB_LEDGER),id=type+'-'+Utilities.getUuid();if(type==='SUMMARY'){var next=sh.getLastRow()+1;if(next>sh.getMaxRows())sh.insertRowsAfter(sh.getMaxRows(),1);sh.getRange(next,3).clearDataValidations();}sh.appendRow([id,p.requestId,type,p.issueNo||'',lbDay_(),new Date(),(/^=/.test(p.staff)?"'"+p.staff:p.staff),json,type==='SUMMARY'?'PENDING':'NONE','']);SpreadsheetApp.flush();return {success:true,id:id,data:data};}
 // Owner-approved policy: both authenticated POS roles have full operational access.
@@ -319,7 +326,6 @@ function lbAtomicRestock_(issueNo,transfer,staff,allowClosed){
  applyStockRowsToSheet(stockSheet,stockRows);appendRowsWithTextExp_(ensureEventSheets_().issueSheet,issueRows,5);appendRowsWithExpiryText_(ensureControlSheets_().auditSheet,auditRows,5);SpreadsheetApp.flush();sync.getRange(markerRow,3).setValue('DONE');SpreadsheetApp.flush();return {success:true,transferId:transferId,issueNo:String(issueNo),details:details};
 }
 function lbSyncExistingRestocksToWarehouse(issueNo){var lock=LockService.getScriptLock();lock.waitLock(30000);try{issueNo=posText_(issueNo,100);if(!issueNo)throw Error('ระบุเลขเบิกบูธ');var events=lbEvents_(issueNo),receipts=events.filter(function(e){return e.type==='RESTOCK_RECEIVE';}),results=[];receipts.forEach(function(r){var transfer=events.filter(function(e){return e.type==='RESTOCK'&&e.id===r.data.transferId;})[0];if(!transfer)throw Error('ไม่พบรายการเติมต้นทาง '+r.data.transferId);results.push(lbAtomicRestock_(issueNo,transfer,r.staff,true));});return {success:true,issueNo:issueNo,processed:results.length,results:results};}finally{lock.releaseLock();}}
-function lbSyncCurrentBoothRestocksOnce(){return lbSyncExistingRestocksToWarehouse('EVT-20261121-001');}
 function lbMovement_(action,p,role){
  var lock=LockService.getScriptLock();lock.waitLock(25000);
  try{
