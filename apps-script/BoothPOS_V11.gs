@@ -90,7 +90,9 @@ function lbSnapshot_(issue,options){
 }
 function lbAppend_(type,p,data){if(['SALE','VOID'].indexOf(type)>=0)data.notificationPolicy='MANUAL_SUMMARY';var json=JSON.stringify(data);if(json.length>44000)throw Error('ข้อมูลรายการยาวเกินกำหนด');var sh=lbSetup_().getSheetByName(LB_LEDGER),id=type+'-'+Utilities.getUuid();if(type==='SUMMARY'){var next=sh.getLastRow()+1;if(next>sh.getMaxRows())sh.insertRowsAfter(sh.getMaxRows(),1);sh.getRange(next,3).clearDataValidations();}sh.appendRow([id,p.requestId,type,p.issueNo||'',lbDay_(),new Date(),(/^=/.test(p.staff)?"'"+p.staff:p.staff),json,type==='SUMMARY'?'PENDING':'NONE','']);SpreadsheetApp.flush();return {success:true,id:id,data:data};}
 // Owner-approved policy: both authenticated POS roles have full operational access.
-function lbRequireBoss_(role){if(['boss','team'].indexOf(role)<0)throw Error('กรุณาเข้าสู่ระบบ');}
+function lbRequireBoss_(role){if(role!=='boss')throw Error('เฉพาะบอสเท่านั้นที่ทำรายการนี้ได้');}
+/** Team may close a day with a variance only by writing a reason; every other override is boss-only. */
+function lbRequireTeamOrBoss_(role){if(['boss','team'].indexOf(role)<0)throw Error('กรุณาเข้าสู่ระบบ');}
 function lbMutate_(action,p,role){
  var lock=LockService.getScriptLock();lock.waitLock(25000);
  try{
@@ -123,7 +125,7 @@ function lbMutate_(action,p,role){
     var countResults=counts.map(function(x){var l=s.lots.filter(function(l){return l.key===x.key;})[0];if(!l||seenLots[x.key])throw Error('รายการนับซ้ำหรือไม่ถูกต้อง');seenLots[x.key]=true;return {key:l.key,sku:l.sku,exp:l.exp,expected:l.remaining,actual:lbQty_(x.actual,true)};});
     Object.keys(summary.money).forEach(function(k){if(!p.money||p.money[k]===''||p.money[k]===undefined)throw Error('กรอกเงินรับจริงทุกช่องทาง');money[k]=posMoney_(p.money[k]);});
     var mismatch=countResults.some(function(x){return x.expected!==x.actual;})||Object.keys(money).some(function(k){return money[k]!==summary.money[k];});
-    if(mismatch){lbRequireBoss_(role);if(posText_(p.note,500).length<5)throw Error('ยอดต่างกัน กรุณาระบุเหตุผลก่อนปิดยอด');}
+    if(mismatch){lbRequireTeamOrBoss_(role);if(posText_(p.note,500).length<5)throw Error('ยอดต่างกัน กรุณาระบุเหตุผลก่อนปิดยอด');}
     delete summary.sales;result=lbAppend_('CLOSE',p,{summary:summary,counts:countResults,actualMoney:money,mismatch:mismatch,note:posText_(p.note,500)});
    }else throw Error('คำสั่งไม่รองรับ');
   }
@@ -319,7 +321,7 @@ function lbAtomicRestock_(issueNo,transfer,staff,allowClosed){
  var transferId=String(transfer&&transfer.id||'').trim();if(!transferId)throw Error('ไม่พบรหัสรายการเติม POS');
  var ss=SpreadsheetApp.openById(SS_ID),sync=ss.getSheetByName('POSRestockSync');if(!sync){sync=ss.insertSheet('POSRestockSync');sync.appendRow(['TransferID','IssueNo','Status','At','Detail']);}
  var syncRows=sync.getLastRow()>1?sync.getRange(2,1,sync.getLastRow()-1,5).getValues():[],prior=syncRows.filter(function(r){return String(r[0])===transferId;})[0];if(prior){if(String(prior[2])==='DONE')return {success:true,duplicate:true,transferId:transferId};throw Error('รายการเติมเริ่มตัดคลังแล้วแต่ยังไม่เสร็จ ตรวจชีต POSRestockSync ก่อนทำซ้ำ');}
- var booth=getEventOutstandingMap_()[String(issueNo)];if(!booth)throw Error('ไม่พบใบเบิกบูธ '+issueNo);if(!allowClosed&&String(booth.status).indexOf('ปิด')>=0)throw Error('ใบเบิกบูธปิดแล้ว');
+ var booth=getEventOutstandingMap_()[String(issueNo)];if(!booth)throw Error('ไม่พบใบเบิกบูธ '+issueNo);if(!allowClosed&&String(booth.status).trim()==='ปิดแล้ว')throw Error('ใบเบิกบูธปิดแล้ว');
  var lines=transfer.data&&transfer.data.lines||[];if(!lines.length)throw Error('ไม่พบรายการสินค้าเติม');var stockSheet=ss.getSheetByName('Stock');if(!stockSheet)throw Error('ไม่พบชีต Stock');var stockRows=getStockRows(stockSheet),issueRows=[],auditRows=[],details=[];
  lines.forEach(function(l){var info=getProductInfo(l.full||l.name||l.sku),exp=formatExpForSheet_(l.exp),qty=Number(l.qty);if(!Number.isSafeInteger(qty)||qty<1)throw Error('จำนวนเติมไม่ถูกต้อง');var plan=planExactEventLot_(stockRows,info.full,qty,exp);plan.forEach(function(seg){var actualExp=formatExpForSheet_(seg.row.exp||exp),source='POS_RESTOCK:'+transferId;issueRows.push([new Date(),String(issueNo),booth.eventName,info.full,actualExp,seg.cut,'POS เติม '+transferId,'เปิด',booth.location||'']);auditRows.push([new Date(),String(issueNo),'เบิกเติมจาก POS',info.full,actualExp,-seg.cut,seg.before,seg.after,staff||'POS',source,booth.eventName]);details.push(info.full+' ×'+seg.cut+' Exp '+actualExp);});});
  var markerRow=sync.getLastRow()+1;sync.appendRow([transferId,String(issueNo),'PREPARED',new Date(),JSON.stringify(details)]);SpreadsheetApp.flush();
