@@ -1517,7 +1517,7 @@
       });
     }
 
-    function submitEventIssue() {
+    function submitEventIssue(confirmNewBooth) {
       const eventName = (document.getElementById('eventIssueName').value || '').trim();
       const location = (document.getElementById('eventIssueLocation').value || '').trim();
       const staff = (document.getElementById('eventIssueStaff').value || '').trim();
@@ -1559,6 +1559,8 @@
             loadOpenEventIssues();
             loadEventHistory();
             refreshLogs();
+          } else if (res && res.needConfirm && confirm(res.msg + '\n\nกด "ตกลง" เฉพาะเมื่อเป็นบูธใหม่จริง (ไม่ใช่การเติมของให้บูธที่เปิดอยู่)')) {
+            submitEventIssue(true);
           } else showToast((res && res.msg) ? res.msg : 'เบิกออกบูทไม่สำเร็จ', true);
         })
         .withFailureHandler(err => {
@@ -1566,7 +1568,7 @@
           document.getElementById('loadingOverlay').style.display = 'none';
           showToast('ERROR: ' + err.message, true);
         })
-        .saveEventIssue({eventName, location, staff, items});
+        .saveEventIssue({eventName, location, staff, items, confirmNewBooth: confirmNewBooth === true});
     }
 
     function loadOpenEventIssues() {
