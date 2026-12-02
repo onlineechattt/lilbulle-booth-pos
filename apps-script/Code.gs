@@ -11,7 +11,7 @@ var GROUP_ID     = props.getProperty("GROUP_ID");
 var SS_ID        = props.getProperty("SS_ID");
 var WEB_APP_URL  = props.getProperty("WEB_APP_URL");
 
-var SYSTEM_VERSION = "V11.2-LOT-HOTFIX";
+var SYSTEM_VERSION = "V11.3-NO-DOUBLE-ISSUE";
 
 var ITEMS_MAP = {
   "บาม":   { kw: "balm",   full: "lil bulle baby rich balm" },
@@ -3553,6 +3553,10 @@ function saveEventIssue(data) {
     if (!staff) throw new Error("กรุณาระบุผู้เบิก");
     if (!items.length) throw new Error("กรุณาเลือกสินค้าอย่างน้อย 1 รายการ");
 
+    // V11.3: never cut central stock twice for the same booth. Extra stock for an open booth goes through POS restock only.
+    var openGuard = checkOpenBoothsBeforeIssue_(eventName, location, data.confirmNewBooth === true);
+    if (openGuard) return openGuard;
+
     var ss = SpreadsheetApp.openById(SS_ID);
     var stockSheet = getSheetOrThrow(ss, "Stock");
     var controlSheets = ensureControlSheets_();
@@ -3608,6 +3612,35 @@ function saveEventIssue(data) {
   }
 }
 
+
+// V11.3: booth names are typed by hand ("บูธ The Parq winter Market" vs "PARQ"), so a same-name match alone is not enough.
+// Same name or place as an open booth is blocked; any other open booth needs an explicit "this is a new booth" confirmation.
+function boothKey_(s) {
+  return String(s || '').toLowerCase().replace(/[\s\-_.\/]/g, '');
+}
+
+function checkOpenBoothsBeforeIssue_(eventName, location, confirmed) {
+  var map = getEventOutstandingMap_(), open = [];
+  Object.keys(map).forEach(function(no) { if (map[no].status !== 'ปิดแล้ว') open.push(map[no]); });
+  if (!open.length) return null;
+  var ev = boothKey_(eventName), loc = boothKey_(location);
+  var label = function(g) { return g.issueNo + ' · ' + g.eventName + ' · ' + (g.location || '-'); };
+  var same = open.filter(function(g) {
+    return (ev && boothKey_(g.eventName) === ev) || (loc && loc !== '-' && boothKey_(g.location) === loc);
+  })[0];
+  if (same) {
+    return { success: false, blocked: true, msg: 'บูธนี้ยังเปิดอยู่: ' + label(same) + '\nเติมของให้บูธที่เปิดอยู่ต้องทำผ่านหน้า POS เท่านั้น เพื่อไม่ให้ตัดสต๊อกซ้ำ' };
+  }
+  if (!confirmed) {
+    return {
+      success: false,
+      needConfirm: true,
+      openBooths: open.map(function(g) { return { issueNo: g.issueNo, eventName: g.eventName, location: g.location || '-' }; }),
+      msg: 'ตอนนี้มีบูธที่ยังเปิดอยู่:\n' + open.map(function(g) { return '• ' + label(g); }).join('\n') + '\nถ้าจะเติมของให้บูธเหล่านี้ ต้องทำผ่านหน้า POS เท่านั้น'
+    };
+  }
+  return null;
+}
 
 function getEventSettlementData_(issueNo) {
   var map = getEventOutstandingMap_();
