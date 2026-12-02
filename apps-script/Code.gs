@@ -2149,18 +2149,22 @@ function doGet(e) {
     }
   }
 
-  var template = HtmlService.createTemplateFromFile(
-    isPos ? 'POS_GAS' : 'Index'
-  );
+  // V11.3: the old Apps Script POS page (with barcode) is retired. Booth sales use the Netlify POS only.
+  if (isPos) {
+    return HtmlService.createHtmlOutput(
+      '<meta name="viewport" content="width=device-width,initial-scale=1">' +
+      '<div style="font-family:Tahoma,sans-serif;padding:24px;line-height:1.6">' +
+      '<h2>หน้า POS นี้ปิดใช้งานแล้ว</h2>' +
+      '<p>ขายหน้าบูธที่ <a href="https://lilbulle-booth-pos.netlify.app" target="_top">lilbulle-booth-pos.netlify.app</a></p></div>'
+    ).setTitle('Lil Bulle Booth POS');
+  }
+
+  var template = HtmlService.createTemplateFromFile('Index');
 
   template.webAppUrl = ScriptApp.getService().getUrl() || '';
 
   return template.evaluate()
-    .setTitle(
-      isPos
-        ? 'Lil Bulle Booth POS'
-        : 'lil bulle Corporate Inventory ' + SYSTEM_VERSION
-    )
+    .setTitle('lil bulle Corporate Inventory ' + SYSTEM_VERSION)
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
 }
 
